@@ -45,4 +45,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/clearances/history', [RoomController::class, 'history'])
         ->name('clearances.history');
 
+        Route::get('/rooms', [RoomController::class,'index'])
+    ->name('rooms.index');
+
+Route::get('/rooms/{room}', [RoomController::class,'show'])
+    ->name('rooms.show');
+
 });

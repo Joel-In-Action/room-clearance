@@ -2,17 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Rooms;
+use App\Models\Room;
 use Illuminate\Http\Request;
 
-class RoomsController extends Controller
+class RoomController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $rooms = Room::orderBy('room_number')->get();
+
+        return view('rooms', compact('rooms'));
+    }
+
+    public function show(Room $room)
+    {
+        return view('rooms.show', compact('room'));
     }
 
     /**
@@ -27,14 +31,6 @@ class RoomsController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Rooms $rooms)
     {
         //
     }
