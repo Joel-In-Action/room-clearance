@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.normal')
 
 @section('title', 'Room Board')
 

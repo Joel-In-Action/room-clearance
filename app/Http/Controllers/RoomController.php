@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use App\Models\RoomClearance;
 use Illuminate\Http\Request;
 
 class RoomController extends Controller
 {
-    public function index()
+    public function rooms()
     {
         $rooms = Room::with('latestClearance')
             ->withCount('clearances')
@@ -29,17 +30,13 @@ class RoomController extends Controller
             )->count(),
         ];
 
-        return view('rooms.index', compact('rooms','stats'));
-    }
-    public function rooms()
-    {
-        $rooms = Room::orderBy('room_number')->get();
-
-        return view('rooms', compact('rooms'));
+        return view('rooms', compact('rooms','stats'));
     }
 
     public function show(Room $room)
     {
+        $room = Room::with('clearances.housekeepingUser', 'clearances.maintenanceUser', 'clearances.itUser', 'clearances.supervisorUser')
+            ->findOrFail($room->id);
         return view('room-details', compact('room'));
     }
 

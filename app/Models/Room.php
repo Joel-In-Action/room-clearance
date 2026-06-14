@@ -17,7 +17,7 @@ class Room extends Model
         return $this->hasMany(RoomClearance::class);
     }
 
-    // The active (latest incomplete) clearance record
+    // Used by: Room::with('activeClearance') or Room::with('latestClearance')
     public function activeClearance(): HasOne
     {
         return $this->hasOne(RoomClearance::class)
@@ -25,11 +25,22 @@ class Room extends Model
             ->latestOfMany();
     }
 
-    // ── Derived status from active clearance ─────────────────────
+    public function latestClearance(): HasOne
+    {
+        return $this->hasOne(RoomClearance::class)
+            ->where('is_completed', false)
+            ->latestOfMany();
+    }
+
+    // ── Derived status ───────────────────────────────────────────
+    // Works whether you eager-loaded activeClearance or latestClearance
 
     public function getStatusAttribute(): string
     {
-        $c = $this->activeClearance;
+        $c = $this->relationLoaded('latestClearance')
+            ? $this->latestClearance
+            : $this->activeClearance;
+
         return $c ? $c->status : 'vacant';
     }
 
@@ -37,8 +48,11 @@ class Room extends Model
 
     public function getDisplayStateAttribute(): array
     {
-        $status = $this->status;
-        $c      = $this->activeClearance;
+        $c = $this->relationLoaded('latestClearance')
+            ? $this->latestClearance
+            : $this->activeClearance;
+
+        $status = $c ? $c->status : 'vacant';
 
         if ($status === 'vacant') {
             return ['key' => 'vacant',  'label' => 'Vacant'];
@@ -54,8 +68,8 @@ class Room extends Model
         }
 
         $allChecked = $c->housekeeping_status === 'cleared'
-            && $c->maintenance_status  === 'cleared'
-            && $c->it_status           === 'cleared';
+            && $c->maintenance_status === 'cleared'
+            && $c->it_status          === 'cleared';
 
         if ($allChecked && $c->supervisor_status === 'confirmed') {
             return ['key' => 'ready',   'label' => 'Ready'];
