@@ -29,7 +29,6 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
         
-        dd($user->role);
         // Redirect based on role
         switch ($user->role) {
             case 'admin':

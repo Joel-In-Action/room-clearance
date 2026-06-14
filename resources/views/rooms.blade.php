@@ -1,6 +1,8 @@
-@extends('dashboard.adminDashboard')
+@extends('layouts.normal')
 
 @section('title', 'Room Board')
+
+
 
 @section('content')
 
