@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Room;
+
+class DashboardController extends Controller
+{
+    public function __invoke()
+    {
+        $rooms = Room::with('currentClearance')
+            ->orderBy('floor')
+            ->orderBy('room_number')
+            ->get();
+
+        $roomsByFloor = $rooms->groupBy('floor');
+
+        $stats = [
+            'total'               => $rooms->count(),
+            'vacant'              => $rooms->where('status', 'vacant')->count(),
+            'inhouse'             => $rooms->where('status', 'inhouse')->count(),
+            'departure'           => $rooms->where('status', 'departure')->count(),
+            'awaiting_supervisor' => $rooms->filter(fn($r) => $r->display_state['key'] === 'waiting')->count(),
+        ];
+
+        $pendingCount = $stats['departure'];
+
+        return view('dashboard.index', compact('roomsByFloor', 'stats', 'pendingCount'));
+    }
+}
