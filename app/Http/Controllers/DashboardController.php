@@ -9,7 +9,6 @@ class DashboardController extends Controller
     public function __invoke()
     {
         $rooms = Room::with('currentClearance')
-            ->orderBy('floor')
             ->orderBy('room_number')
             ->get();
 

@@ -8,7 +8,7 @@ require __DIR__.'/auth.php';
 
 Route::get('/', fn () => redirect()->route('dashboard'));
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'role:housekeeping'])->group(function () {
 
     // Dashboard — all roles
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

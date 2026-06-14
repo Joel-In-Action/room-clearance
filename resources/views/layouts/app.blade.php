@@ -9,8 +9,6 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|jetbrains-mono:400,600" rel="stylesheet">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
     <style>
         :root {
             --bg:          #0F172A;
@@ -196,7 +194,7 @@
         <div class="role-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
         <div style="min-width:0">
             <div class="role-name">{{ auth()->user()->name }}</div>
-            <div class="role-label">{{ ucfirst(auth()->user()->getRoleNames()->first() ?? 'User') }}</div>
+            <div class="role-label">{{ ucfirst(auth()->user()->role ?? 'reception') }}</div>
         </div>
     </div>
     @endauth
