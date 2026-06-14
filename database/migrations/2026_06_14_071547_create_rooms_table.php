@@ -15,9 +15,6 @@ return new class extends Migration
         Schema::create('rooms', function (Blueprint $table) {
             $table->id();
             $table->string('room_number')->unique();
-            $table->string('floor')->nullable();
-            $table->enum('status', ['vacant', 'departure', 'inhouse'])->default('vacant');
-            $table->foreignId('current_clearance_id')->nullable()->constrained('room_clearances')->nullOnDelete();
             $table->timestamps();
         });
     }
