@@ -7,6 +7,30 @@ use Illuminate\Http\Request;
 
 class RoomController extends Controller
 {
+    public function index()
+    {
+        $rooms = Room::with('latestClearance')
+            ->withCount('clearances')
+            ->orderBy('room_number')
+            ->get();
+
+        $stats = [
+            'total' => $rooms->count(),
+
+            'vacant' => RoomClearance::where('status','vacant')->count(),
+
+            'inhouse' => RoomClearance::where('status','inhouse')->count(),
+
+            'departure' => RoomClearance::where('status','departure')->count(),
+
+            'awaiting_supervisor' => RoomClearance::where(
+                'supervisor_status',
+                'pending'
+            )->count(),
+        ];
+
+        return view('rooms.index', compact('rooms','stats'));
+    }
     public function rooms()
     {
         $rooms = Room::orderBy('room_number')->get();
@@ -16,7 +40,7 @@ class RoomController extends Controller
 
     public function show(Room $room)
     {
-        return view('rooms.show', compact('room'));
+        return view('room-details', compact('room'));
     }
 
     /**
@@ -32,7 +56,15 @@ class RoomController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'room_number' => 'required|unique:rooms'
+        ]);
+
+        Room::create([
+            'room_number' => $request->room_number,
+        ]);
+
+        return back()->with('success', 'Room created successfully');
     }
 
     /**
