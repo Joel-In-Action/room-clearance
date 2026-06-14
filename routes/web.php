@@ -13,13 +13,10 @@ Route::middleware(['auth', 'role:admin, housekeeping'])->group(function () {
 // Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // Dashboard — all roles
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('admin/dashboard', function () {
-        return view('dashboard.adminDashboard');
-    })->name('dashboard.adminDashboard');
+    Route::get('/admin/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard.adminDashboard');
 
     // Reception: manage rooms page
-    Route::get('/rooms', [RoomController::class, 'manage'])
+    Route::get('/rooms', [RoomController::class, 'rooms'])
         ->name('rooms');
 
     // Reception: set room status
@@ -41,5 +38,10 @@ Route::middleware(['auth', 'role:admin, housekeeping'])->group(function () {
     // All roles: clearance history
     Route::get('/clearances/history', [RoomController::class, 'history'])
         ->name('clearances.history');
+
+});
+
+Route::middleware(['auth', 'role:housekeeping'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 
 });

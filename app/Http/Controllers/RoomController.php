@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class RoomController extends Controller
 {
-    public function index()
+    public function rooms()
     {
         $rooms = Room::orderBy('room_number')->get();
 

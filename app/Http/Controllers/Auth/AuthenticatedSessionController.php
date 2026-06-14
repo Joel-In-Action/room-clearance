@@ -29,12 +29,12 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
         
+        dd($user->role);
         // Redirect based on role
         switch ($user->role) {
             case 'admin':
                 return redirect()->route('dashboard.adminDashboard');
-                default:
-                dd($user->role);
+            default:
                 return redirect()->route('dashboard');
         }
     }
