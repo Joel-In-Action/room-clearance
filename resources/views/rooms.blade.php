@@ -148,7 +148,7 @@
             ];
         @endphp
 
-        <a href="/rooms/{{ $room->id }}"
+        <a href="{{ route('rooms.show', $room->id) }}"
            class="room-card">
 
             <div class="room-number">

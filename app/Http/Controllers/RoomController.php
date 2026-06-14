@@ -33,11 +33,11 @@ class RoomController extends Controller
         return view('rooms', compact('rooms','stats'));
     }
 
-    public function show(Room $room)
+    public function show($room)
     {
         $room = Room::with('clearances.housekeepingUser', 'clearances.maintenanceUser', 'clearances.itUser', 'clearances.supervisorUser')
-            ->findOrFail($room->id);
-        return view('room-details', compact('room'));
+            ->findOrFail($room);
+        return view('show', compact('room'));
     }
 
     /**
