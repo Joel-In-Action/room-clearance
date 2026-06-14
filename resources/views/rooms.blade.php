@@ -2,8 +2,6 @@
 
 @section('title', 'Room Board')
 
-
-
 @section('content')
 
 <style>
