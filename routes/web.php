@@ -8,10 +8,13 @@ require __DIR__.'/auth.php';
 
 Route::get('/', fn () => redirect()->route('dashboard'));
 
-Route::middleware(['auth', 'role:housekeeping'])->group(function () {
+Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // Dashboard — all roles
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('admin/dashboard', function () {
+        return view('dashboard.adminDashboard');
+    })->name('dashboard.adminDashboard');
 
     // Reception: manage rooms page
     Route::get('/rooms', [RoomController::class, 'manage'])
