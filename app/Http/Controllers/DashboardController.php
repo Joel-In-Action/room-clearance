@@ -9,7 +9,7 @@ class DashboardController extends Controller
     public function dashboard()
     {
         // User Dashboard
-        $rooms = Room::with('currentClearance')
+        $rooms = Room::with('activeClearance')
             ->orderBy('room_number')
             ->get();
 
@@ -31,7 +31,7 @@ class DashboardController extends Controller
     public function adminDashboard()
     {
         // Admin Dashboard
-        $rooms = Room::with('currentClearance')
+        $rooms = Room::with('activeClearance')
             ->orderBy('room_number')
             ->get();
 
@@ -47,6 +47,6 @@ class DashboardController extends Controller
 
         $pendingCount = $stats['departure'];
 
-        return view('dashboard.adminDashboard', compact('roomsByFloor', 'stats', 'pendingCount'));
+        return view('dashboard.adminDashboard', compact('roomsByFloor', 'stats', 'pendingCount', 'rooms'));
     }
 }

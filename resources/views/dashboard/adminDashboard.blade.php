@@ -165,7 +165,7 @@
     @php
         $state     = $room->display_state;
         $clearance = $room->activeClearance;
-        $role      = auth()->user()->getRoleNames()->first();
+        $role      = auth()->user()->role;
 
         $cardClass = match($state['key']) {
             'vacant'  => 'st-vacant',
