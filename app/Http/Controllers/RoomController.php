@@ -8,6 +8,39 @@ use Illuminate\Http\Request;
 
 class RoomController extends Controller
 {
+    public function rooms()
+    {
+        $rooms = Room::with('latestClearance')
+            ->withCount('clearances')
+            ->orderBy('room_number')
+            ->get();
+
+        $stats = [
+            'total' => $rooms->count(),
+
+            'vacant' => RoomClearance::where('status','vacant')->count(),
+
+            'inhouse' => RoomClearance::where('status','inhouse')->count(),
+
+            'departure' => RoomClearance::where('status','departure')->count(),
+
+            'awaiting_supervisor' => RoomClearance::where(
+                'supervisor_status',
+                'pending'
+            )->count(),
+        ];
+
+        return view('rooms', compact('rooms','stats'));
+    }
+
+    public function show($room)
+    {
+        $room = Room::with('clearances.housekeepingUser', 'clearances.maintenanceUser', 'clearances.itUser', 'clearances.supervisorUser')
+            ->findOrFail($room);
+        return view('show', compact('room'));
+    }
+
+    
     // ── Reception: manage/add rooms ──────────────────────────────
 
     public function manage()

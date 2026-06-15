@@ -19,12 +19,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
     });
 
-    Route::middleware('role:admin,it,housekeeping,maintenance')->group(function () {
+    Route::middleware('role:admin,reception')->group(function () {
 
         // Reception: set room status
         Route::patch('/rooms/{room}/status', [RoomController::class, 'setStatus'])
-            ->name('rooms.setStatus');
+            ->name('rooms.setStatus'); 
+    });
 
+    Route::middleware('role:admin,it,housekeeping,maintenance')->group(function () {
         // Department clearances
         Route::patch('/rooms/{room}/clear/{department}', [RoomController::class, 'clear'])
             ->name('rooms.clear');
