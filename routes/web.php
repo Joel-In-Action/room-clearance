@@ -18,7 +18,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
 });
 
-Route::middleware(['auth', 'role:reception'])->group(function () {
+Route::middleware(['auth', 'role:reception,admin'])->group(function () {
 
     Route::get('/rooms', [RoomController::class, 'rooms'])
         ->name('rooms');
@@ -32,7 +32,7 @@ Route::middleware(['auth', 'role:reception'])->group(function () {
         ->name('rooms.clear');
 });
 
-Route::middleware(['auth', 'role:supervisor'])->group(function () {
+Route::middleware(['auth', 'role:admin,supervisor'])->group(function () {
 
     // Supervisor: confirm
     Route::patch('/rooms/{room}/confirm', [RoomController::class, 'confirm'])

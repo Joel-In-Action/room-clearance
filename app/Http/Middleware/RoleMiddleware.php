@@ -16,9 +16,9 @@ class RoleMiddleware
             abort(403);
         }
 
-        if ($user->role === 'admin') {
-            return $next($request);
-        }
+        // if ($user->role === 'admin') {
+        //     return $next($request);
+        // }
         
         if ($request->user()->role !== $role) {
             abort(403, 'Unauthorized');
