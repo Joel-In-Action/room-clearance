@@ -25,10 +25,6 @@ class RoomClearance extends Model
         'is_completed'    => 'boolean',
     ];
 
-    public function room(): BelongsTo
-    {
-        return $this->belongsTo(Room::class);
-    }
 
     public function housekeepingUser(): BelongsTo
     {
@@ -49,4 +45,32 @@ class RoomClearance extends Model
     {
         return $this->belongsTo(User::class, 'supervisor_by');
     }
+
+
+
+     public function room()
+    {
+        return $this->belongsTo(Room::class);
+    }
+
+    public function housekeepingBy()
+    {
+        return $this->belongsTo(User::class, 'housekeeping_by');
+    }
+
+    public function maintenanceBy()
+    {
+        return $this->belongsTo(User::class, 'maintenance_by');
+    }
+
+    public function itBy()
+    {
+        return $this->belongsTo(User::class, 'it_by');
+    }
+
+    public function supervisorBy()
+    {
+        return $this->belongsTo(User::class, 'supervisor_by');
+    }
+
 }

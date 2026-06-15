@@ -12,6 +12,7 @@ class Room extends Model
 
     // ── Relationships ────────────────────────────────────────────
 
+   
     public function clearances(): HasMany
     {
         return $this->hasMany(RoomClearance::class);

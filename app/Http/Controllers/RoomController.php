@@ -167,12 +167,27 @@ class RoomController extends Controller
 
     // ── All roles: clearance history ─────────────────────────────
 
+    // public function history()
+    // {
+    //     $clearances = RoomClearance::with(['room', 'housekeepingUser', 'maintenanceUser', 'itUser', 'supervisorUser'])
+    //         ->where('is_completed', true)
+    //         ->orderByDesc('updated_at')
+    //         ->paginate(25);
+
+    //     return view('history', compact('clearances'));
+    // }
+
     public function history()
     {
-        $clearances = RoomClearance::with(['room', 'housekeepingUser', 'maintenanceUser', 'itUser', 'supervisorUser'])
-            ->where('is_completed', true)
-            ->orderByDesc('updated_at')
-            ->paginate(25);
+        $clearances = RoomClearance::with([
+            'room',
+            'housekeepingBy',
+            'maintenanceBy',
+            'itBy',
+            'supervisorBy'
+        ])
+        ->latest()
+        ->paginate(20);
 
         return view('history', compact('clearances'));
     }
