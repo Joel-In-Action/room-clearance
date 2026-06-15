@@ -116,7 +116,7 @@
                 <th>Name</th>
                 <th>Email</th>
                 <th>Role</th>
-                <th width="180">Actions</th>
+                <!-- <th width="180">Actions</th> -->
             </tr>
         </thead>
 
@@ -137,10 +137,10 @@
 
                 <td>
 
-                    <a href="{{ route('users.edit',$user) }}"
+                    <!-- <a href="{{ route('users.edit',$user) }}"
                        class="action-btn edit-btn">
                         Edit
-                    </a>
+                    </a> -->
 
                     <form action="{{ route('users.destroy',$user) }}"
                           method="POST"
@@ -149,9 +149,9 @@
                         @csrf
                         @method('DELETE')
 
-                        <button class="action-btn delete-btn">
+                        <!-- <button class="action-btn delete-btn">
                             Delete
-                        </button>
+                        </button> -->
 
                     </form>
 

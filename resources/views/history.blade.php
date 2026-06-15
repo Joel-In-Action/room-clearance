@@ -339,7 +339,7 @@
                         <span class="success">
                             ✓ {{ $clearance->supervisorBy?->name ?? 'Confirmed' }}
                         </span>
-                    @elseif($clearance->supervisor_status === 'cleared')
+                    @elseif($clearance->supervisor_status === 'confirmed')
                         <span class="success">
                             ✓ {{ $clearance->supervisorBy?->name ?? 'Confirmed' }}
                         </span>
