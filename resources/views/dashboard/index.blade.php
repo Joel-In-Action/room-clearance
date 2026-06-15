@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.normal')
 
 @section('title', 'Room Board')
 
@@ -208,7 +208,7 @@
         @php
             $state     = $room->display_state;
             $clearance = $room->currentClearance;
-            $role      = auth()->user()->getRoleNames()->first();
+            $role      = auth()->user()->role;
 
             $cardClass = match($state['key']) {
                 'vacant'  => 'st-vacant',

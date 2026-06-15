@@ -19,7 +19,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:reception'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 
     Route::get('/rooms', [RoomController::class, 'rooms'])
         ->name('rooms');
@@ -45,6 +44,8 @@ Route::middleware(['auth', 'role:supervisor'])->group(function () {
 });
 
 Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+
     // Common: room details
     Route::get('/rooms/{room}', [RoomController::class, 'show'])
         ->name('rooms.show');

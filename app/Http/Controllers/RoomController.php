@@ -87,4 +87,14 @@ class RoomController extends Controller
     {
         //
     }
+
+    public function history()
+    {
+        $clearances = RoomClearance::with(['room', 'housekeepingUser', 'maintenanceUser', 'itUser', 'supervisorUser'])
+            ->where('is_completed', true)
+            ->orderByDesc('updated_at')
+            ->paginate(25);
+
+        return view('history', compact('clearances'));
+    }
 }
