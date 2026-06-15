@@ -32,6 +32,7 @@
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    margin: 0;
   }
 
   form {
@@ -41,6 +42,9 @@
     max-width: 400px;
     width: 100%;
     box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   h2 {
@@ -55,30 +59,37 @@
     margin-bottom: 6px;
   }
 
+  /* Inputs and select with bottom border only */
   input, select {
     width: 100%;
     padding: 10px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: #fff;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
     font-family: 'Inter', system-ui, sans-serif;
     font-size: 14px;
   }
 
   input:focus, select:focus {
     outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+    border-bottom-color: var(--accent);
+    box-shadow: none;
   }
 
-  /* Buttons and links container */
+  /* Spacing for each input group */
+  div {
+    margin-top: 10px;
+  }
+
+  /* Actions container at the bottom */
   .actions {
     margin-top: 20px;
     display: flex;
-    justify-content: flex-end;
-    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
   }
 
+  /* Style buttons */
   button {
     background-color: var(--accent);
     color: #0F172A;
@@ -95,6 +106,7 @@
     background-color: #d9730b; /* darker shade for hover */
   }
 
+  /* Style links */
   a {
     font-size: 14px;
     color: var(--text-muted);
@@ -104,18 +116,18 @@
 </head>
 <body>
 
-<h2>Register</h2>
 <form method="POST" action="/register">
+  <h2>Register</h2>
   <!-- CSRF token if needed -->
   <div>
     <label for="name">Name</label>
     <input id="name" type="text" name="name" required autofocus autocomplete="name" />
   </div>
-  <div style="margin-top: 10px;">
+  <div>
     <label for="email">Email</label>
     <input id="email" type="email" name="email" required autocomplete="username" />
   </div>
-  <div style="margin-top: 10px;">
+  <div>
     <label for="role">Role</label>
     <select id="role" name="role" required>
       <option value="">Select Role</option>
@@ -126,11 +138,11 @@
       <option value="it">IT</option>
     </select>
   </div>
-  <div style="margin-top: 10px;">
+  <div>
     <label for="password">Password</label>
     <input id="password" type="password" name="password" required autocomplete="new-password" />
   </div>
-  <div style="margin-top: 10px;">
+  <div>
     <label for="password_confirmation">Confirm Password</label>
     <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" />
   </div>

@@ -32,6 +32,7 @@
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    margin: 0; /* reset default margin */
   }
 
   form {
@@ -41,37 +42,59 @@
     max-width: 400px;
     width: 100%;
     box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch; /* ensures full width for children */
   }
 
+  /* Center the header */
   h2 {
     margin-bottom: 20px;
-    text-align: center;
+    text-align: center; /* centers the text */
   }
 
+  /* Style labels to be on top with spacing */
   label {
-    font-size: 14px;
-    font-weight: 600;
     display: block;
     margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
   }
 
+  /* Style inputs with bottom border only */
   input, select {
     width: 100%;
     padding: 10px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: #fff;
+    border: none;
+    border-bottom: 2px solid var(--border);
+    background: transparent;
     font-family: 'Inter', system-ui, sans-serif;
     font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
   }
 
   input:focus, select:focus {
-    outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+    box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
   }
 
-  /* Buttons and links container */
+  input:hover, select:hover {
+    border-color: var(--accent);
+  }
+
+  /* Spacing for input groups */
+  div {
+    margin-top: 10px;
+  }
+
+  /* Align checkbox label */
+  label[for="remember_me"] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Style for the actions section */
   .actions {
     margin-top: 20px;
     display: flex;
@@ -92,7 +115,7 @@
   }
 
   button:hover {
-    background-color: #d9730b; /* darker shade for hover */
+    background-color: #d9730b;
   }
 
   a {
@@ -104,25 +127,18 @@
 </head>
 <body>
 
-<h2>Login</h2>
-<form method="POST" action="/login">
+  <form method="POST" action="/login">
+  <h2>Login</h2>
   <!-- CSRF token if needed -->
   <div>
     <label for="email">Email</label>
     <input id="email" type="email" name="email" required autofocus autocomplete="username" />
   </div>
-  <div style="margin-top: 10px;">
+  <div>
     <label for="password">Password</label>
     <input id="password" type="password" name="password" required autocomplete="current-password" />
   </div>
-  <div style="margin-top: 10px;">
-    <label style="display: inline-flex; align-items: center;">
-      <input id="remember_me" type="checkbox" name="remember" />
-      <span style="margin-left: 8px;">Remember me</span>
-    </label>
-  </div>
   <div class="actions">
-    <a href="/password-request">Forgot your password?</a>
     <button type="submit">Log in</button>
   </div>
 </form>

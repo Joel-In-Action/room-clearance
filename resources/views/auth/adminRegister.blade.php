@@ -32,6 +32,7 @@
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    margin: 0;
   }
 
   form {
@@ -41,6 +42,8 @@
     max-width: 400px;
     width: 100%;
     box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
   }
 
   h2 {
@@ -55,30 +58,37 @@
     margin-bottom: 6px;
   }
 
+  /* Inputs and select with only bottom border (underline style) */
   input, select {
     width: 100%;
     padding: 10px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: #fff;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
     font-family: 'Inter', system-ui, sans-serif;
     font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
   }
 
   input:focus, select:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+    border-bottom-color: var(--accent);
   }
 
-  /* Buttons and links container */
+  /* Add spacing between input groups */
+  div {
+    margin-top: 10px;
+  }
+
+  /* Actions container at the bottom */
   .actions {
     margin-top: 20px;
     display: flex;
-    justify-content: flex-end;
-    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
   }
 
+  /* Style buttons */
   button {
     background-color: var(--accent);
     color: #0F172A;
@@ -95,6 +105,7 @@
     background-color: #d9730b; /* darker shade for hover */
   }
 
+  /* Style links */
   a {
     font-size: 14px;
     color: var(--text-muted);
@@ -104,8 +115,8 @@
 </head>
 <body>
 
-<h2>Register</h2>
-<form method="POST" action="/register">
+  <form method="POST" action="/register">
+  <h2>Register</h2>
   <!-- CSRF token if needed -->
   <div>
     <label for="name">Name</label>
@@ -132,7 +143,6 @@
     <a href="/login">Already registered?</a>
     <button type="submit">Register</button>
   </div>
-  
 </form>
 
 </body>
