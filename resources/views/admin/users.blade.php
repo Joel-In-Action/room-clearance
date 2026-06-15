@@ -46,15 +46,6 @@
     border-bottom:1px solid var(--border);
 }
 
-.role-badge{
-    display:inline-block;
-    padding:4px 10px;
-    border-radius:20px;
-    font-size:11px;
-    font-weight:600;
-    background:var(--surface-2);
-}
-
 .action-btn{
     padding:6px 10px;
     border:none;

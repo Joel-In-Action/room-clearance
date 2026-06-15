@@ -185,7 +185,6 @@
 
     <div class="sidebar-brand">
         <div class="brand-icon">🏨</div>
-        <h1>Hotel Ops</h1>
         <p>Room Management</p>
     </div>
 
