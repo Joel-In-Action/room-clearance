@@ -2,8 +2,6 @@
 
 @section('title', 'Room Board')
 
-
-
 @push('styles')
 <style>
     /* ── Stats ── */
@@ -79,7 +77,6 @@
 
     .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .room-num    { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: var(--text); line-height: 1; }
-    .room-floor  { font-size: 10px; color: var(--text-dim); margin-top: 3px; }
 
     .s-pill { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; padding: 3px 9px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
     .s-pill.pv { background: rgba(34,197,94,.15);  color: #86efac; }
@@ -111,8 +108,8 @@
     .btn-c { background: rgba(245,158,11,.12); color: #fde68a;  border-color: rgba(245,158,11,.2); }
     .btn-p { background: rgba(168,85,247,.12); color: #d8b4fe;  border-color: rgba(168,85,247,.2); }
 
-    .no-action { font-size: 11px; color: var(--text-dim); width: 100%; text-align: center; padding: 4px 0; }
-    .cleared-label { font-size: 11px; color: var(--vacant); width: 100%; text-align: center; padding: 4px 0; }
+    .no-action     { font-size: 11px; color: var(--text-dim);  width: 100%; text-align: center; padding: 4px 0; }
+    .cleared-label { font-size: 11px; color: var(--vacant);    width: 100%; text-align: center; padding: 4px 0; }
 
     /* ── Empty ── */
     .empty-state { text-align: center; padding: 60px 20px; color: var(--text-dim); }
@@ -152,7 +149,9 @@
     <h2>All Rooms</h2>
 
     <div class="search-box">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+        </svg>
         <input type="text" id="roomSearch" placeholder="Search room…">
     </div>
 
@@ -164,19 +163,21 @@
     </div>
 </div>
 
-{{-- Room grid grouped by floor --}}
+{{-- Room grid --}}
 @forelse($roomsByFloor as $floor => $rooms)
 <div class="floor-section" data-floor="{{ $floor }}">
     <div class="floor-label">
-        <span>Floor {{ $floor }}</span>
+        <span>{{ $floor }}</span>
         <hr>
     </div>
 
     <div class="rooms-grid">
     @foreach($rooms as $room)
         @php
+            // ── KEY FIX: use latestClearance not currentClearance ──
+            $clearance = $room->latestClearance ?? $room->activeClearance;
+            $status    = $clearance ? $clearance->status : 'vacant';
             $state     = $room->display_state;
-            $clearance = $room->currentClearance;
             $role      = auth()->user()->role;
 
             $cardClass = match($state['key']) {
@@ -196,30 +197,31 @@
         @endphp
 
         <div class="room-card {{ $cardClass }}"
-             data-status="{{ $room->status }}"
+             data-status="{{ $status }}"
              data-room="{{ $room->room_number }}">
 
             {{-- Header --}}
             <div class="card-header">
-                <div>
-                    <div class="room-num">{{ $room->room_number }}</div>
-                    <div class="room-floor">Floor {{ $room->floor }}</div>
-                </div>
+                <div class="room-num">{{ $room->room_number }}</div>
                 <span class="s-pill {{ $pillClass }}">{{ $state['label'] }}</span>
             </div>
 
             {{-- Clearance checklist (departure only) --}}
-            @if($room->status === 'departure' && $clearance)
+            @if($status === 'departure' && $clearance)
             <div class="chk-list">
-                @foreach(['housekeeping' => 'Housekeeping', 'maintenance' => 'Maintenance', 'it' => 'IT'] as $dept => $label)
+                @foreach(['housekeeping' => 'Housekeeping', 'maintenance' => 'Maintenance', 'it' => 'IT'] as $dept => $deptLabel)
                     @php $cleared = $clearance->{$dept.'_status'} === 'cleared'; @endphp
                     <div class="chk-item {{ $cleared ? 'done' : '' }}">
                         @if($cleared)
-                            <svg class="chk-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <svg class="chk-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
                         @else
-                            <svg class="chk-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/></svg>
+                            <svg class="chk-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="9"/>
+                            </svg>
                         @endif
-                        {{ $label }}
+                        {{ $deptLabel }}
                     </div>
                 @endforeach
             </div>
@@ -230,21 +232,21 @@
 
                 {{-- RECEPTION --}}
                 @if($role === 'reception')
-                    @if($room->status !== 'vacant')
+                    @if($status !== 'vacant')
                     <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="vacant">
                         <button class="act-btn btn-v" style="width:100%">Vacant</button>
                     </form>
                     @endif
-                    @if($room->status !== 'inhouse')
+                    @if($status !== 'inhouse')
                     <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="inhouse">
                         <button class="act-btn btn-i" style="width:100%">In House</button>
                     </form>
                     @endif
-                    @if($room->status !== 'departure')
+                    @if($status !== 'departure')
                     <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="departure">
@@ -255,12 +257,12 @@
 
                 {{-- HOUSEKEEPING --}}
                 @if($role === 'housekeeping')
-                    @if($room->status === 'departure' && $clearance && $clearance->housekeeping_status === 'pending')
+                    @if($status === 'departure' && $clearance && $clearance->housekeeping_status === 'pending')
                         <form method="POST" action="{{ route('rooms.clear', [$room, 'housekeeping']) }}" style="flex:1">
                             @csrf @method('PATCH')
                             <button class="act-btn btn-c" style="width:100%">Mark Cleaned</button>
                         </form>
-                    @elseif($room->status === 'departure' && $clearance && $clearance->housekeeping_status === 'cleared')
+                    @elseif($status === 'departure' && $clearance && $clearance->housekeeping_status === 'cleared')
                         <span class="cleared-label">✓ Cleaned by you</span>
                     @else
                         <span class="no-action">No action needed</span>
@@ -269,12 +271,12 @@
 
                 {{-- MAINTENANCE --}}
                 @if($role === 'maintenance')
-                    @if($room->status === 'departure' && $clearance && $clearance->maintenance_status === 'pending')
+                    @if($status === 'departure' && $clearance && $clearance->maintenance_status === 'pending')
                         <form method="POST" action="{{ route('rooms.clear', [$room, 'maintenance']) }}" style="flex:1">
                             @csrf @method('PATCH')
                             <button class="act-btn btn-c" style="width:100%">Mark Checked</button>
                         </form>
-                    @elseif($room->status === 'departure' && $clearance && $clearance->maintenance_status === 'cleared')
+                    @elseif($status === 'departure' && $clearance && $clearance->maintenance_status === 'cleared')
                         <span class="cleared-label">✓ Checked by you</span>
                     @else
                         <span class="no-action">No action needed</span>
@@ -283,12 +285,12 @@
 
                 {{-- IT --}}
                 @if($role === 'it')
-                    @if($room->status === 'departure' && $clearance && $clearance->it_status === 'pending')
+                    @if($status === 'departure' && $clearance && $clearance->it_status === 'pending')
                         <form method="POST" action="{{ route('rooms.clear', [$room, 'it']) }}" style="flex:1">
                             @csrf @method('PATCH')
                             <button class="act-btn btn-c" style="width:100%">Mark Checked</button>
                         </form>
-                    @elseif($room->status === 'departure' && $clearance && $clearance->it_status === 'cleared')
+                    @elseif($status === 'departure' && $clearance && $clearance->it_status === 'cleared')
                         <span class="cleared-label">✓ Checked by you</span>
                     @else
                         <span class="no-action">No action needed</span>
@@ -296,7 +298,7 @@
                 @endif
 
                 {{-- SUPERVISOR --}}
-                @if($role === 'supervisor' && $room->status === 'departure' && $clearance)
+                @if($role === 'supervisor' && $status === 'departure' && $clearance)
                     @php
                         $allDone = $clearance->housekeeping_status === 'cleared'
                             && $clearance->maintenance_status === 'cleared'
@@ -319,7 +321,9 @@
 </div>
 @empty
 <div class="empty-state">
-    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16M3 21h18M9 21v-3.5A1.5 1.5 0 0110.5 16h3a1.5 1.5 0 011.5 1.5V21"/></svg>
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16M3 21h18M9 21v-3.5A1.5 1.5 0 0110.5 16h3a1.5 1.5 0 011.5 1.5V21"/>
+    </svg>
     <p>No rooms yet. Add rooms from the Manage Rooms page.</p>
 </div>
 @endforelse
@@ -328,10 +332,10 @@
 
 @push('scripts')
 <script>
-    const tabs    = document.querySelectorAll('.ftab');
-    const cards   = document.querySelectorAll('.room-card');
-    const floors  = document.querySelectorAll('.floor-section');
-    const search  = document.getElementById('roomSearch');
+    const tabs   = document.querySelectorAll('.ftab');
+    const cards  = document.querySelectorAll('.room-card');
+    const floors = document.querySelectorAll('.floor-section');
+    const search = document.getElementById('roomSearch');
 
     tabs.forEach(t => t.addEventListener('click', () => {
         tabs.forEach(x => x.classList.remove('active'));

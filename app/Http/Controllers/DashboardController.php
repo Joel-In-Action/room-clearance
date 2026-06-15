@@ -8,18 +8,19 @@ class DashboardController extends Controller
 {
     public function dashboard()
     {
-        // User Dashboard
-        $rooms = Room::with('activeClearance')
+       $rooms = Room::with('latestClearance')
+            ->withCount('clearances')
             ->orderBy('room_number')
             ->get();
 
-        $roomsByFloor = $rooms->groupBy('floor');
+        // Group by "All Rooms" since there's no floor column
+        $roomsByFloor = $rooms->groupBy(fn($r) => 'All Rooms');
 
         $stats = [
             'total'               => $rooms->count(),
-            'vacant'              => $rooms->where('status', 'vacant')->count(),
-            'inhouse'             => $rooms->where('status', 'inhouse')->count(),
-            'departure'           => $rooms->where('status', 'departure')->count(),
+            'vacant'              => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'vacant')->count(),
+            'inhouse'             => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'inhouse')->count(),
+            'departure'           => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'departure')->count(),
             'awaiting_supervisor' => $rooms->filter(fn($r) => $r->display_state['key'] === 'waiting')->count(),
         ];
 
@@ -30,23 +31,24 @@ class DashboardController extends Controller
 
     public function adminDashboard()
     {
-        // Admin Dashboard
-        $rooms = Room::with('activeClearance')
+       $rooms = Room::with('latestClearance')
+            ->withCount('clearances')
             ->orderBy('room_number')
             ->get();
 
-        $roomsByFloor = $rooms->groupBy('floor');
+        // Group by "All Rooms" since there's no floor column
+        $roomsByFloor = $rooms->groupBy(fn($r) => 'All Rooms');
 
         $stats = [
             'total'               => $rooms->count(),
-            'vacant'              => $rooms->where('status', 'vacant')->count(),
-            'inhouse'             => $rooms->where('status', 'inhouse')->count(),
-            'departure'           => $rooms->where('status', 'departure')->count(),
+            'vacant'              => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'vacant')->count(),
+            'inhouse'             => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'inhouse')->count(),
+            'departure'           => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'departure')->count(),
             'awaiting_supervisor' => $rooms->filter(fn($r) => $r->display_state['key'] === 'waiting')->count(),
         ];
 
         $pendingCount = $stats['departure'];
 
-        return view('dashboard.adminDashboard', compact('roomsByFloor', 'stats', 'pendingCount', 'rooms'));
+        return view('dashboard.index', compact('roomsByFloor', 'stats', 'pendingCount'));
     }
 }

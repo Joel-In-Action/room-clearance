@@ -8,43 +8,43 @@ require __DIR__.'/auth.php';
 
 Route::get('/', fn () => redirect()->route('dashboard'));
 
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware('auth')->group(function () {
+    Route::middleware('role:admin')->group(function () {
 
-    Route::get('/admin/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard.adminDashboard');
+        Route::get('/admin/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard.adminDashboard');
 
-    Route::post('/new/room', [RoomController::class, 'store'])
-    ->name('rooms.store');
+        Route::post('/new/room', [RoomController::class, 'store'])
+        ->name('rooms.store');
 
-    Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
-});
+        Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
+    });
 
-Route::middleware(['auth', 'role:reception,admin'])->group(function () {
+    Route::middleware('role:admin,reception')->group(function () {
+
+        // Reception: set room status
+        Route::patch('/rooms/{room}/status', [RoomController::class, 'setStatus'])
+            ->name('rooms.setStatus');
+
+        // Department clearances
+        Route::patch('/rooms/{room}/clear/{department}', [RoomController::class, 'clear'])
+            ->name('rooms.clear');
+    });
+
+    Route::middleware('role:admin,supervisor')->group(function () {
+
+        // Supervisor: confirm
+        Route::patch('/rooms/{room}/confirm', [RoomController::class, 'confirm'])
+            ->name('rooms.confirm');
+
+        // Supervisor: confirmations page
+        Route::get('/supervisor/confirmations', [RoomController::class, 'confirmations'])
+            ->name('supervisor.confirmations');
+    });
+
+    Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 
     Route::get('/rooms', [RoomController::class, 'rooms'])
         ->name('rooms');
-
-    // Reception: set room status
-    Route::patch('/rooms/{room}/status', [RoomController::class, 'setStatus'])
-        ->name('rooms.setStatus');
-
-    // Department clearances
-    Route::patch('/rooms/{room}/clear/{department}', [RoomController::class, 'clear'])
-        ->name('rooms.clear');
-});
-
-Route::middleware(['auth', 'role:admin,supervisor'])->group(function () {
-
-    // Supervisor: confirm
-    Route::patch('/rooms/{room}/confirm', [RoomController::class, 'confirm'])
-        ->name('rooms.confirm');
-
-    // Supervisor: confirmations page
-    Route::get('/supervisor/confirmations', [RoomController::class, 'confirmations'])
-        ->name('supervisor.confirmations');
-});
-
-Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 
     // Common: room details
     Route::get('/rooms/{room}', [RoomController::class, 'show'])
