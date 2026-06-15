@@ -19,7 +19,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
     });
 
-    Route::middleware('role:admin,reception')->group(function () {
+    Route::middleware('role:admin,it,housekeeping,maintenance')->group(function () {
 
         // Reception: set room status
         Route::patch('/rooms/{room}/status', [RoomController::class, 'setStatus'])
