@@ -210,7 +210,7 @@
 
     <div class="stat-card">
         <div class="stat-value">
-            {{ $clearances->where('status', 'vacant')->count() }}
+            {{ $stats['vacant'] }}
         </div>
         <div class="stat-label">
             Vacant
@@ -219,7 +219,7 @@
 
     <div class="stat-card">
         <div class="stat-value">
-            {{ $clearances->where('status', 'inhouse')->count() }}
+            {{ $stats['inhouse'] }}
         </div>
         <div class="stat-label">
             In House
@@ -228,7 +228,7 @@
 
     <div class="stat-card">
         <div class="stat-value">
-            {{ $clearances->where('status', 'departure')->count() }}
+            {{ $stats['departure'] }}
         </div>
         <div class="stat-label">
             Departure
@@ -287,7 +287,11 @@
                 </td>
 
                 <td>
-                    @if($clearance->housekeeping_status === 'cleared')
+                    @if ($clearance->status === 'inhouse')
+                        <span class="success">
+                            ✓ {{ $clearance->housekeepingBy?->name ?? 'Cleared' }}
+                        </span>
+                    @elseif($clearance->housekeeping_status === 'cleared')
                         <span class="success">
                             ✓ {{ $clearance->housekeepingBy?->name ?? 'Cleared' }}
                         </span>
@@ -299,7 +303,11 @@
                 </td>
 
                 <td>
-                    @if($clearance->maintenance_status === 'cleared')
+                    @if ($clearance->status === 'inhouse')
+                        <span class="success">
+                            ✓ {{ $clearance->maintenanceBy?->name ?? 'Cleared' }}
+                        </span>
+                    @elseif($clearance->maintenance_status === 'cleared')
                         <span class="success">
                             ✓ {{ $clearance->maintenanceBy?->name ?? 'Cleared' }}
                         </span>
@@ -311,7 +319,11 @@
                 </td>
 
                 <td>
-                    @if($clearance->it_status === 'cleared')
+                    @if ($clearance->status === 'inhouse')
+                        <span class="success">
+                            ✓ {{ $clearance->itBy?->name ?? 'Cleared' }}
+                        </span>
+                    @elseif($clearance->it_status === 'cleared')
                         <span class="success">
                             ✓ {{ $clearance->itBy?->name ?? 'Cleared' }}
                         </span>
@@ -323,7 +335,11 @@
                 </td>
 
                 <td>
-                    @if($clearance->supervisor_status === 'confirmed')
+                    @if ($clearance->status === 'inhouse')
+                        <span class="success">
+                            ✓ {{ $clearance->supervisorBy?->name ?? 'Confirmed' }}
+                        </span>
+                    @elseif($clearance->supervisor_status === 'cleared')
                         <span class="success">
                             ✓ {{ $clearance->supervisorBy?->name ?? 'Confirmed' }}
                         </span>
@@ -335,7 +351,11 @@
                 </td>
 
                 <td>
-                    @if($clearance->is_completed)
+                    @if ($clearance->status === 'inhouse')
+                        <span class="success">
+                            ✓ Complete
+                        </span>
+                    @elseif($clearance->is_completed)
                         <span class="success">
                             ✓ Complete
                         </span>

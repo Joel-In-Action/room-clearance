@@ -169,12 +169,41 @@ class RoomController extends Controller
  
     public function history()
     {
-        $clearances = RoomClearance::with(['room', 'housekeepingUser', 'maintenanceUser', 'itUser', 'supervisorUser'])
-            ->where('is_completed', true)
-            ->orderByDesc('updated_at')
-            ->paginate(25);
- 
-        return view('history', compact('clearances'));
+         // Fetch rooms with latest clearance info and clearances count
+        $rooms = Room::with('latestClearance')
+            ->withCount('clearances')
+            ->orderBy('room_number')
+            ->get();
+
+        // Group all rooms into a single group labeled 'All Rooms'
+        $roomsByFloor = $rooms->groupBy(fn($r) => 'All Rooms');
+
+        // Calculate stats based on latest clearance status
+        $stats = [
+            'total'               => $rooms->count(),
+            'vacant'              => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'vacant')->count(),
+            'inhouse'             => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'inhouse')->count(),
+            'departure'           => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'departure')->count(),
+            'awaiting_supervisor' => $rooms->filter(fn($r) => $r->display_state['key'] === 'waiting')->count(),
+        ];
+
+        // Pending count based on departure status
+        $pendingCount = $stats['departure'];
+
+        // Fetch the clearance history with related data
+        $clearances = RoomClearance::with([
+            'room',
+            'housekeepingUser',
+            'maintenanceUser',
+            'itUser',
+            'supervisorUser'
+        ])
+        ->where('is_completed', true)
+        ->orderByDesc('updated_at')
+        ->paginate(25);
+
+        // Return view with all data: rooms, stats, clearance history, pending count
+        return view('history', compact('roomsByFloor', 'stats', 'pendingCount', 'clearances'));
     }
 
 }

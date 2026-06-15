@@ -179,6 +179,21 @@ class RoomController extends Controller
 
     public function history()
     {
+         // Fetch rooms with latest clearance info and clearances count
+        $rooms = Room::with('latestClearance')
+            ->withCount('clearances')
+            ->orderBy('room_number')
+            ->get();
+
+        $stats = [
+            'total'               => $rooms->count(),
+            'vacant'              => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'vacant')->count(),
+            'inhouse'             => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'inhouse')->count(),
+            'departure'           => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'departure')->count(),
+            'awaiting_supervisor' => $rooms->filter(fn($r) => $r->display_state['key'] === 'waiting')->count(),
+        ];
+
+
         $clearances = RoomClearance::with([
             'room',
             'housekeepingBy',
@@ -189,6 +204,6 @@ class RoomController extends Controller
         ->latest()
         ->paginate(20);
 
-        return view('history', compact('clearances'));
+        return view('history', compact('stats', 'clearances'));
     }
 }
