@@ -42,15 +42,25 @@
     margin-top:4px;
 }
 
+.mobile-scroll-hint{
+    display:none;
+    margin-bottom:10px;
+    color:var(--text-muted);
+    font-size:12px;
+}
+
 .table-card{
     background:var(--surface);
     border:1px solid var(--border);
     border-radius:var(--radius);
-    overflow:hidden;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
 }
 
 .history-table{
     width:100%;
+    min-width:1100px;
     border-collapse:collapse;
 }
 
@@ -66,12 +76,14 @@
     text-transform:uppercase;
     color:var(--text-muted);
     border-bottom:1px solid var(--border);
+    white-space:nowrap;
 }
 
 .history-table td{
     padding:14px;
     border-bottom:1px solid var(--border);
     vertical-align:middle;
+    white-space:nowrap;
 }
 
 .history-table tbody tr{
@@ -130,7 +142,9 @@
 }
 
 .pagination-wrap{
-    margin-top:20px;
+    display:flex;
+    justify-content:center;
+    margin-top:24px;
 }
 
 .pagination-wrap nav{
@@ -143,98 +157,71 @@
     height:16px;
 }
 
-.pagination-wrap .flex{
-    display:flex;
-    gap:8px;
-    align-items:center;
-}
-
-.pagination-wrap a,
-.pagination-wrap span{
-    min-width:38px;
-    height:38px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-decoration:none;
-    border-radius:8px;
-    border:1px solid var(--border);
-    background:var(--surface);
-    color:var(--text);
-}
-
-.pagination-wrap a:hover{
-    border-color:var(--accent);
-}
-
-.pagination-wrap [aria-current="page"] span{
-    background:var(--accent);
-    color:#fff;
-    border-color:var(--accent);
-}
-
 .empty-state{
     text-align:center;
     padding:40px;
     color:var(--text-muted);
 }
+
+@media (max-width:768px){
+
+    .page-title{
+        font-size:20px;
+    }
+
+    .stats-row{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .mobile-scroll-hint{
+        display:block;
+    }
+
+    .history-table{
+        min-width:1200px;
+    }
+}
 </style>
 
 <div class="page-header">
-    <div>
-        <div class="page-title">
-            Room Clearance History
-        </div>
+    <div class="page-title">
+        Room Clearance History
     </div>
 </div>
 
 <div class="stats-row">
 
     <div class="stat-card">
-        <div class="stat-value">
-            {{ $clearances->total() }}
-        </div>
-        <div class="stat-label">
-            Total Records
-        </div>
+        <div class="stat-value">{{ $clearances->total() }}</div>
+        <div class="stat-label">Total Records</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-value">
             {{ $clearances->where('is_completed', true)->count() }}
         </div>
-        <div class="stat-label">
-            Completed
-        </div>
+        <div class="stat-label">Completed</div>
     </div>
 
     <div class="stat-card">
-        <div class="stat-value">
-            {{ $stats['vacant'] }}
-        </div>
-        <div class="stat-label">
-            Vacant
-        </div>
+        <div class="stat-value">{{ $stats['vacant'] }}</div>
+        <div class="stat-label">Vacant</div>
     </div>
 
     <div class="stat-card">
-        <div class="stat-value">
-            {{ $stats['inhouse'] }}
-        </div>
-        <div class="stat-label">
-            In House
-        </div>
+        <div class="stat-value">{{ $stats['inhouse'] }}</div>
+        <div class="stat-label">In House</div>
     </div>
 
     <div class="stat-card">
-        <div class="stat-value">
-            {{ $stats['departure'] }}
-        </div>
-        <div class="stat-label">
-            Departure
-        </div>
+        <div class="stat-value">{{ $stats['departure'] }}</div>
+        <div class="stat-label">Departure</div>
     </div>
 
+</div>
+
+<div class="mobile-scroll-hint">
+    ← Swipe horizontally to view all columns →
 </div>
 
 <div class="table-card">
@@ -287,11 +274,8 @@
                 </td>
 
                 <td>
-                    @if ($clearance->status === 'inhouse')
-                        <span class="success">
-                            ✓ {{ $clearance->housekeepingBy?->name ?? 'Cleared' }}
-                        </span>
-                    @elseif($clearance->housekeeping_status === 'cleared')
+
+                    @if($clearance->status === 'inhouse' || $clearance->housekeeping_status === 'cleared')
                         <span class="success">
                             ✓ {{ $clearance->housekeepingBy?->name ?? 'Cleared' }}
                         </span>
@@ -300,14 +284,12 @@
                             Pending
                         </span>
                     @endif
+
                 </td>
 
                 <td>
-                    @if ($clearance->status === 'inhouse')
-                        <span class="success">
-                            ✓ {{ $clearance->maintenanceBy?->name ?? 'Cleared' }}
-                        </span>
-                    @elseif($clearance->maintenance_status === 'cleared')
+
+                    @if($clearance->status === 'inhouse' || $clearance->maintenance_status === 'cleared')
                         <span class="success">
                             ✓ {{ $clearance->maintenanceBy?->name ?? 'Cleared' }}
                         </span>
@@ -316,14 +298,12 @@
                             Pending
                         </span>
                     @endif
+
                 </td>
 
                 <td>
-                    @if ($clearance->status === 'inhouse')
-                        <span class="success">
-                            ✓ {{ $clearance->itBy?->name ?? 'Cleared' }}
-                        </span>
-                    @elseif($clearance->it_status === 'cleared')
+
+                    @if($clearance->status === 'inhouse' || $clearance->it_status === 'cleared')
                         <span class="success">
                             ✓ {{ $clearance->itBy?->name ?? 'Cleared' }}
                         </span>
@@ -332,14 +312,12 @@
                             Pending
                         </span>
                     @endif
+
                 </td>
 
                 <td>
-                    @if ($clearance->status === 'inhouse')
-                        <span class="success">
-                            ✓ {{ $clearance->supervisorBy?->name ?? 'Confirmed' }}
-                        </span>
-                    @elseif($clearance->supervisor_status === 'confirmed')
+
+                    @if($clearance->status === 'inhouse' || $clearance->supervisor_status === 'confirmed')
                         <span class="success">
                             ✓ {{ $clearance->supervisorBy?->name ?? 'Confirmed' }}
                         </span>
@@ -348,14 +326,12 @@
                             Pending
                         </span>
                     @endif
+
                 </td>
 
                 <td>
-                    @if ($clearance->status === 'inhouse')
-                        <span class="success">
-                            ✓ Complete
-                        </span>
-                    @elseif($clearance->is_completed)
+
+                    @if($clearance->status === 'inhouse' || $clearance->is_completed)
                         <span class="success">
                             ✓ Complete
                         </span>
@@ -364,10 +340,11 @@
                             In Progress
                         </span>
                     @endif
+
                 </td>
 
                 <td>
-                    {{ $clearance->created_at->format('d M Y') }}
+                    <strong>{{ $clearance->created_at->format('d M Y') }}</strong>
                     <br>
                     <small style="color:var(--text-muted)">
                         {{ $clearance->created_at->format('H:i') }}
@@ -397,38 +374,5 @@
 <div class="pagination-wrap">
     {{ $clearances->links() }}
 </div>
-
-<style>
-.pagination-wrap {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-}
-.pagination {
-    display: flex;
-    list-style: none;
-    padding: 0;
-}
-.pagination li {
-    margin: 0 5px;
-}
-.pagination a {
-    display: block;
-    padding: 8px 12px;
-    background-color: #f8f9fa;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    text-decoration: none;
-    color: #007bff;
-}
-.pagination a:hover {
-    background-color: #e2e6ea;
-}
-.pagination .active a {
-    background-color: #007bff;
-    color: #fff;
-    border-color: #007bff;
-}
-</style>
 
 @endsection
