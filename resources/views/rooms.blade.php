@@ -124,6 +124,28 @@
     border-radius:8px;
     cursor:pointer;
 }
+
+/* Add to your CSS */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 999;
+    /* Optional: add transition for smoothness */
+    transition: opacity 0.3s ease;
+}
+
+.modal-content {
+    width: 400px;
+    max-width: 90%;
+    margin: 100px auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    /* Add box-shadow for better visibility */
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
 </style>
 
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">

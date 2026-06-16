@@ -177,9 +177,13 @@
 <div id="userModal" class="modal">
 
     <div class="modal-content">
+        <div id="userModal" class="modal">
+            <div class="modal-content" style="position:relative;">
+                
+            </div>
+        </div>
 
         <h3>Create User</h3>
-
         <form method="POST"
               action="{{ route('users.store') }}">
 
@@ -218,10 +222,14 @@
                 </select>
             </div>
 
-            <button class="btn-add"
-                    style="width:100%">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;">
+                <button class="btn-add"
+                    style="width:45%">
                 Save User
             </button>
+            <button class="btn-add"
+                    style="width:45%" onclick="closeModal()">Close</button>
+            </div>
 
         </form>
 
@@ -230,6 +238,9 @@
 </div>
 
 <script>
+function closeModal() {
+    document.getElementById('userModal').style.display='none';
+}
 function openModal()
 {
     document.getElementById('userModal').style.display='block';

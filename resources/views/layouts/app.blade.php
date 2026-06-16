@@ -62,19 +62,33 @@
             padding: 24px 20px 20px;
             border-bottom: 1px solid var(--border);
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
+
+        .brand-left { display: flex; align-items: center; gap: 12px; }
 
         .brand-icon {
             width: 38px; height: 38px;
             background: var(--accent);
             border-radius: 9px;
             display: flex; align-items: center; justify-content: center;
-            margin-bottom: 12px;
             font-size: 20px;
+            flex-shrink: 0;
         }
 
-        .sidebar-brand h1 { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: .02em; }
-        .sidebar-brand p  { font-size: 10px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; letter-spacing: .08em; }
+        .sidebar-brand p  { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; }
+
+        .sidebar-close {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+        }
+        .sidebar-close svg { width: 20px; height: 20px; }
 
         .role-badge {
             margin: 14px 16px;
@@ -144,6 +158,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            min-width: 0;
         }
 
         .topbar {
@@ -154,9 +169,10 @@
             display: flex; align-items: center; justify-content: space-between;
             position: sticky; top: 0; z-index: 30;
         }
-        .topbar-title { font-size: 15px; font-weight: 600; color: var(--text); }
-        .topbar-meta  { font-size: 11.5px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
-        .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--vacant); animation: pulse 2s infinite; }
+        .topbar-left { display: flex; align-items: center; min-width: 0; }
+        .topbar-title { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .topbar-meta  { font-size: 11.5px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+        .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--vacant); animation: pulse 2s infinite; flex-shrink: 0; }
 
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
 
@@ -171,21 +187,88 @@
         .flash.success { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.25); color: #86efac; }
         .flash.error   { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.25); color: #fca5a5; }
 
-        .page-content { padding: 28px; flex: 1; }
+        .page-content { padding: 28px; flex: 1; min-width: 0; overflow-x: hidden; }
 
         .sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0; }
+
+        /* ══════════════════════════════ MOBILE TOGGLE / OVERLAY ══ */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            padding: 6px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        .menu-toggle svg { width: 22px; height: 22px; }
+
+        #sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.55);
+            z-index: 35;
+        }
+
+        /* ══════════════════════════════ RESPONSIVE ══ */
+        @media (max-width: 768px) {
+            body { display: block; }
+
+            #sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                width: min(82vw, 300px);
+                z-index: 50;
+            }
+            #sidebar.open { transform: translateX(0); }
+            .sidebar-close { display: inline-flex; }
+
+            #sidebar-overlay.open { display: block; }
+
+            #main {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .menu-toggle { display: inline-flex; }
+
+            .topbar { padding: 0 14px; }
+            .topbar-title { font-size: 14px; }
+            .topbar-meta  { display: none; }
+
+            .page-content { padding: 14px; }
+
+            .flash { margin: 10px 14px 0; }
+        }
+
+        @media (max-width: 480px) {
+            .page-content { padding: 10px; }
+            .sidebar-brand { padding: 18px 16px 16px; }
+        }
     </style>
 
     @stack('styles')
 </head>
 <body>
 
+{{-- Mobile dark overlay behind open sidebar --}}
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
 {{-- ══════════════════════════════════════════ SIDEBAR ══ --}}
 <aside id="sidebar">
 
     <div class="sidebar-brand">
-        <div class="brand-icon">🏨</div>
-        <p>Room Management</p>
+        <div class="brand-left">
+            <div class="brand-icon">🏨</div>
+            <p>Room Management</p>
+        </div>
+        <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close menu">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
     </div>
 
     @auth
@@ -198,7 +281,7 @@
     </div>
     @endauth
 
-    <nav class="sidebar-nav">
+    <nav class="sidebar-nav" onclick="closeSidebarOnNav(event)">
         @yield('sideopt')
     </nav>
 
@@ -227,10 +310,17 @@
 <div id="main">
 
     <header class="topbar">
-        <span class="topbar-title">@yield('title', 'Dashboard')</span>
+        <div class="topbar-left">
+            <button class="menu-toggle" onclick="openSidebar()" aria-label="Open menu">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <span class="topbar-title">@yield('title', 'Dashboard')</span>
+        </div>
         <div class="topbar-meta">
             <span class="live-dot"></span>
-            Live · {{ now()->format('D, d M Y ·') }}
+            Live · {{ now()->format('D, d M Y') }}
         </div>
     </header>
 
@@ -253,6 +343,23 @@
     </main>
 
 </div>
+
+<script>
+    function openSidebar() {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('sidebar-overlay').classList.add('open');
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebar-overlay').classList.remove('open');
+    }
+    // Auto-close menu after tapping a nav link (mobile)
+    function closeSidebarOnNav(e) {
+        if (e.target.closest('a.nav-item') && window.innerWidth <= 768) {
+            closeSidebar();
+        }
+    }
+</script>
 
 @stack('scripts')
 </body>

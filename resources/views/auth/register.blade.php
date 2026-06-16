@@ -61,6 +61,7 @@
 
   /* Inputs and select with bottom border only */
   input, select {
+    color: var(--text);
     width: 100%;
     padding: 10px;
     border: none;
