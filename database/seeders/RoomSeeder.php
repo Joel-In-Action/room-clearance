@@ -13,8 +13,8 @@ class RoomSeeder extends Seeder
             // Floor 1: 101–116
             ...range(101, 116),
 
-            // Floor 2: 201–221
-            ...range(201, 221),
+            // Floor 2: 201–212
+            ...range(201, 212),
 
             // Floor 3: 301–312
             ...range(301, 312),
@@ -46,7 +46,7 @@ class RoomSeeder extends Seeder
             ['Floor', 'Range', 'Count'],
             [
                 ['1', '101 – 116', 16],
-                ['2', '201 – 221', 21],
+                ['2', '201 – 212', 12],
                 ['3', '301 – 312', 12],
                 ['4', '401 – 412', 12],
                 ['5', '501 – 512', 12],
