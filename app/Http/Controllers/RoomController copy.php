@@ -181,7 +181,7 @@ class RoomController extends Controller
  
         $pendingCount = $rooms->count();
  
-        return view('rooms.confirmations', compact('rooms', 'pendingCount'));
+        return view('confirmations', compact('rooms', 'pendingCount'));
     }
 
  
