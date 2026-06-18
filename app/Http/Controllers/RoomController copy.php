@@ -67,49 +67,64 @@ class RoomController extends Controller
         $request->validate(['status' => 'required|in:vacant,departure,inhouse']);
  
         $status = $request->status;
-        $active = $room->activeClearance;
+        $active = $room->latestClearance ?? $room->activeClearance;
  
         if ($status === 'departure') {
-            // Close any open clearance first
+            // Close out whatever clearance cycle was open before starting a new one
             if ($active) {
                 $active->update(['is_completed' => true]);
             }
-            // Open a fresh clearance record
             RoomClearance::create([
                 'room_id' => $room->id,
                 'status'  => 'departure',
             ]);
         } elseif ($active) {
-            // Switching to vacant or inhouse: update status on active record
-            // or complete it if going vacant
             if ($status === 'vacant') {
+                // This is the only place a clearance cycle truly closes —
+                // whether it's coming from 'inhouse' or from 'confirmed'.
                 $active->update(['status' => 'vacant', 'is_completed' => true]);
             } else {
                 $active->update(['status' => $status]);
             }
         } else {
-            // No active clearance (room was vacant) — create one for inhouse
             if ($status === 'inhouse') {
                 RoomClearance::create([
                     'room_id' => $room->id,
                     'status'  => 'inhouse',
                 ]);
             }
-            // vacant → vacant: nothing to do
+            // vacant -> vacant with no active clearance: nothing to do
         }
  
         return back()->with('success', "Room {$room->room_number} set to " . ucfirst($status) . '.');
     }
+
  
     // ── Department clearances ────────────────────────────────────
  
-    public function clear(Request $request, Room $room, string $department)
+        public function clear(Request $request, Room $room, string $department)
     {
-        abort_unless(in_array($department, ['housekeeping', 'maintenance', 'it']), 404);
-        abort_unless(auth()->user()->hasRole($department), 403);
+        // Validate department segment from URL
+        if (! in_array($department, ['housekeeping', 'maintenance', 'it'])) {
+            abort(404);
+        }
  
-        $clearance = $room->activeClearance;
-        abort_if(! $clearance || $clearance->status !== 'departure', 422, 'Room is not in departure state.');
+        // Role must match the department being cleared
+        if (auth()->user()->role !== $department) {
+            return back()->with('error', 'You are not authorised to clear this department.');
+        }
+ 
+        $clearance = $room->latestClearance ?? $room->activeClearance;
+ 
+        // Room must be in departure state
+        if (! $clearance || $clearance->status !== 'departure') {
+            return back()->with('error', "Room {$room->room_number} is not in departure state.");
+        }
+ 
+        // Already cleared — nothing to do
+        if ($clearance->{"{$department}_status"} === 'cleared') {
+            return back()->with('error', "Room {$room->room_number} already cleared by {$department}.");
+        }
  
         $clearance->update([
             "{$department}_status" => 'cleared',
@@ -119,6 +134,7 @@ class RoomController extends Controller
  
         return back()->with('success', ucfirst($department) . " cleared room {$room->room_number}.");
     }
+
  
     // ── Supervisor: confirm ──────────────────────────────────────
  
@@ -126,12 +142,10 @@ class RoomController extends Controller
     {
         $clearance = $room->latestClearance ?? $room->activeClearance;
  
-        // Room must exist and be in departure state
         if (! $clearance || $clearance->status !== 'departure') {
             return back()->with('error', "Room {$room->room_number} is not in departure state.");
         }
  
-        // All three departments must have cleared first
         $pending = [];
         if ($clearance->housekeeping_status !== 'cleared') $pending[] = 'Housekeeping';
         if ($clearance->maintenance_status  !== 'cleared') $pending[] = 'Maintenance';
@@ -145,28 +159,45 @@ class RoomController extends Controller
             'supervisor_status' => 'confirmed',
             'supervisor_by'     => auth()->id(),
             'supervisor_at'     => now(),
-            'status'            => 'vacant',
-            'is_completed'      => true,
+            'status'            => 'confirmed',
+            // Not marking is_completed here — the cycle only fully closes
+            // once reception releases the room back to vacant.
         ]);
  
-        return back()->with('success', "Room {$room->room_number} confirmed and set to vacant.");
+        return back()->with('success', "Room {$room->room_number} confirmed. Awaiting reception to release as vacant.");
     }
+
  
     // ── Supervisor: confirmations page ───────────────────────────
  
     public function confirmations()
     {
-        $rooms = Room::with('activeClearance')
+        $rooms = Room::with('latestClearance')
             ->get()
             ->filter(fn($r) => in_array($r->display_state['key'], ['departure', 'waiting']))
+            ->sortByDesc(fn($r) => $r->display_state['key'] === 'waiting')
             ->sortBy('room_number')
             ->values();
  
-        return view('confirmations', compact('rooms'));
+        $pendingCount = $rooms->count();
+ 
+        return view('rooms.confirmations', compact('rooms', 'pendingCount'));
     }
+
  
     // ── All roles: clearance history ─────────────────────────────
  
+    // public function history()
+    // {
+    //     $clearances = RoomClearance::with(['room', 'housekeepingUser', 'maintenanceUser', 'itUser', 'supervisorUser'])
+    //         ->where('is_completed', true)
+    //         ->orderByDesc('updated_at')
+    //         ->paginate(25);
+ 
+    //     return view('rooms.history', compact('clearances'));
+    // }
+
+
     public function history()
     {
          // Fetch rooms with latest clearance info and clearances count

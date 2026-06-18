@@ -47,39 +47,44 @@ class Room extends Model
 
     // ── Display state ────────────────────────────────────────────
 
-    public function getDisplayStateAttribute(): array
+        public function getDisplayStateAttribute(): array
     {
         $c = $this->relationLoaded('latestClearance')
             ? $this->latestClearance
             : $this->activeClearance;
-
+ 
         $status = $c ? $c->status : 'vacant';
-
+ 
         if ($status === 'vacant') {
             return ['key' => 'vacant',  'label' => 'Vacant'];
         }
-
+ 
         if ($status === 'inhouse') {
             return ['key' => 'inhouse', 'label' => 'In House'];
         }
-
+ 
+        if ($status === 'confirmed') {
+            return ['key' => 'ready', 'label' => 'Confirmed — Ready'];
+        }
+ 
         // departure
         if (! $c) {
             return ['key' => 'departure', 'label' => 'Pending'];
         }
-
+ 
         $allChecked = $c->housekeeping_status === 'cleared'
             && $c->maintenance_status === 'cleared'
             && $c->it_status          === 'cleared';
-
+ 
         if ($allChecked && $c->supervisor_status === 'confirmed') {
             return ['key' => 'ready',   'label' => 'Ready'];
         }
-
+ 
         if ($allChecked) {
             return ['key' => 'waiting', 'label' => 'Awaiting Supervisor'];
         }
-
+ 
         return ['key' => 'departure', 'label' => 'Pending'];
     }
+
 }

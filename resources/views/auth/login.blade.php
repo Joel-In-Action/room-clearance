@@ -131,6 +131,7 @@
   <form method="POST" action="/login">
   <h2>Login</h2>
   <!-- CSRF token if needed -->
+   @csrf
   <div>
     <label for="email">Email</label>
     <input id="email" type="email" name="email" required autofocus autocomplete="username" />

@@ -49,7 +49,12 @@
     .ftab:hover  { background: var(--surface-2); color: var(--text); }
     .ftab.active { background: var(--surface-2); color: var(--accent); }
 
-    /* ── Room grid ── */
+    /* ── Floor sections ── */
+    .floor-section  { margin-bottom: 28px; }
+    .floor-label    { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .floor-label span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--text-dim); white-space: nowrap; }
+    .floor-label hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+
     .rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
 
     /* ── Room card ── */
@@ -103,8 +108,8 @@
     .btn-c { background: rgba(245,158,11,.12); color: #fde68a;  border-color: rgba(245,158,11,.2); }
     .btn-p { background: rgba(168,85,247,.12); color: #d8b4fe;  border-color: rgba(168,85,247,.2); }
 
-    .no-action     { font-size: 11px; color: var(--text-dim);   width: 100%; text-align: center; padding: 4px 0; }
-    .cleared-label { font-size: 11px; color: var(--vacant);     width: 100%; text-align: center; padding: 4px 0; }
+    .no-action     { font-size: 11px; color: var(--text-dim);  width: 100%; text-align: center; padding: 4px 0; }
+    .cleared-label { font-size: 11px; color: var(--vacant);    width: 100%; text-align: center; padding: 4px 0; }
 
     /* ── Empty ── */
     .empty-state { text-align: center; padding: 60px 20px; color: var(--text-dim); }
@@ -159,160 +164,169 @@
 </div>
 
 {{-- Room grid --}}
-@if($rooms->count())
-<div class="rooms-grid" id="roomsGrid">
-@foreach($rooms as $room)
-    @php
-        $state     = $room->display_state;
-        $clearance = $room->activeClearance;
-        $role      = auth()->user()->role;
-
-        $cardClass = match($state['key']) {
-            'vacant'  => 'st-vacant',
-            'inhouse' => 'st-inhouse',
-            'waiting' => 'st-waiting',
-            'ready'   => 'st-ready',
-            default   => 'st-departure',
-        };
-        $pillClass = match($state['key']) {
-            'vacant'  => 'pv',
-            'inhouse' => 'pi',
-            'waiting' => 'pw',
-            'ready'   => 'pr',
-            default   => 'pd',
-        };
-    @endphp
-
-    <div class="room-card {{ $cardClass }}"
-         data-status="{{ $room->status }}"
-         data-room="{{ $room->room_number }}">
-
-        {{-- Header --}}
-        <div class="card-header">
-            <div class="room-num">{{ $room->room_number }}</div>
-            <span class="s-pill {{ $pillClass }}">{{ $state['label'] }}</span>
-        </div>
-
-        {{-- Clearance checklist (departure only) --}}
-        @if($room->status === 'departure' && $clearance)
-        <div class="chk-list">
-            @foreach(['housekeeping' => 'Housekeeping', 'maintenance' => 'Maintenance', 'it' => 'IT'] as $dept => $deptLabel)
-                @php $cleared = $clearance->{$dept.'_status'} === 'cleared'; @endphp
-                <div class="chk-item {{ $cleared ? 'done' : '' }}">
-                    @if($cleared)
-                        <svg class="chk-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                        </svg>
-                    @else
-                        <svg class="chk-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                            <circle cx="12" cy="12" r="9"/>
-                        </svg>
-                    @endif
-                    {{ $deptLabel }}
-                </div>
-            @endforeach
-        </div>
-        @endif
-
-        {{-- Actions --}}
-        <div class="card-actions">
-
-            {{-- RECEPTION --}}
-            @if($role === 'reception')
-                @if($room->status !== 'vacant')
-                <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
-                    @csrf @method('PATCH')
-                    <input type="hidden" name="status" value="vacant">
-                    <button class="act-btn btn-v" style="width:100%">Vacant</button>
-                </form>
-                @endif
-                @if($room->status !== 'inhouse')
-                <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
-                    @csrf @method('PATCH')
-                    <input type="hidden" name="status" value="inhouse">
-                    <button class="act-btn btn-i" style="width:100%">In House</button>
-                </form>
-                @endif
-                @if($room->status !== 'departure')
-                <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
-                    @csrf @method('PATCH')
-                    <input type="hidden" name="status" value="departure">
-                    <button class="act-btn btn-d" style="width:100%">Departure</button>
-                </form>
-                @endif
-            @endif
-
-            {{-- HOUSEKEEPING --}}
-            @if($role === 'housekeeping')
-                @if($room->status === 'departure' && $clearance && $clearance->housekeeping_status === 'pending')
-                    <form method="POST" action="{{ route('rooms.clear', [$room, 'housekeeping']) }}" style="flex:1">
-                        @csrf @method('PATCH')
-                        <button class="act-btn btn-c" style="width:100%">Mark Cleaned</button>
-                    </form>
-                @elseif($room->status === 'departure' && $clearance && $clearance->housekeeping_status === 'cleared')
-                    <span class="cleared-label">✓ Cleaned by you</span>
-                @else
-                    <span class="no-action">No action needed</span>
-                @endif
-            @endif
-
-            {{-- MAINTENANCE --}}
-            @if($role === 'maintenance')
-                @if($room->status === 'departure' && $clearance && $clearance->maintenance_status === 'pending')
-                    <form method="POST" action="{{ route('rooms.clear', [$room, 'maintenance']) }}" style="flex:1">
-                        @csrf @method('PATCH')
-                        <button class="act-btn btn-c" style="width:100%">Mark Checked</button>
-                    </form>
-                @elseif($room->status === 'departure' && $clearance && $clearance->maintenance_status === 'cleared')
-                    <span class="cleared-label">✓ Checked by you</span>
-                @else
-                    <span class="no-action">No action needed</span>
-                @endif
-            @endif
-
-            {{-- IT --}}
-            @if($role === 'it')
-                @if($room->status === 'departure' && $clearance && $clearance->it_status === 'pending')
-                    <form method="POST" action="{{ route('rooms.clear', [$room, 'it']) }}" style="flex:1">
-                        @csrf @method('PATCH')
-                        <button class="act-btn btn-c" style="width:100%">Mark Checked</button>
-                    </form>
-                @elseif($room->status === 'departure' && $clearance && $clearance->it_status === 'cleared')
-                    <span class="cleared-label">✓ Checked by you</span>
-                @else
-                    <span class="no-action">No action needed</span>
-                @endif
-            @endif
-
-            {{-- SUPERVISOR --}}
-            @if($role === 'supervisor' && $room->status === 'departure' && $clearance)
-                @php
-                    $allDone = $clearance->housekeeping_status === 'cleared'
-                        && $clearance->maintenance_status === 'cleared'
-                        && $clearance->it_status === 'cleared';
-                @endphp
-                <form method="POST" action="{{ route('rooms.confirm', $room) }}" style="flex:1">
-                    @csrf @method('PATCH')
-                    <button class="act-btn btn-p" style="width:100%"
-                        @unless($allDone) disabled title="All departments must clear first" @endunless>
-                        Confirm Room
-                    </button>
-                </form>
-            @endif
-
-        </div>
-
+@forelse($roomsByFloor as $floor => $rooms)
+<div class="floor-section" data-floor="{{ $floor }}">
+    <div class="floor-label">
+        <span>{{ $floor }}</span>
+        <hr>
     </div>
-@endforeach
+
+    <div class="rooms-grid">
+    @foreach($rooms as $room)
+        @php
+            // ── KEY FIX: use latestClearance not currentClearance ──
+            $clearance = $room->latestClearance ?? $room->activeClearance;
+            $status    = $clearance ? $clearance->status : 'vacant';
+            $state     = $room->display_state;
+            $role      = auth()->user()->role;
+
+            $cardClass = match($state['key']) {
+                'vacant'  => 'st-vacant',
+                'inhouse' => 'st-inhouse',
+                'waiting' => 'st-waiting',
+                'ready'   => 'st-ready',
+                default   => 'st-departure',
+            };
+            $pillClass = match($state['key']) {
+                'vacant'  => 'pv',
+                'inhouse' => 'pi',
+                'waiting' => 'pw',
+                'ready'   => 'pr',
+                default   => 'pd',
+            };
+        @endphp
+
+        <div class="room-card {{ $cardClass }}"
+             data-status="{{ $status }}"
+             data-room="{{ $room->room_number }}">
+
+            {{-- Header --}}
+            <div class="card-header">
+                <div class="room-num">{{ $room->room_number }}</div>
+                <span class="s-pill {{ $pillClass }}">{{ $state['label'] }}</span>
+            </div>
+
+            {{-- Clearance checklist (departure only) --}}
+            @if($status === 'departure' && $clearance)
+            <div class="chk-list">
+                @foreach(['housekeeping' => 'Housekeeping', 'maintenance' => 'Maintenance', 'it' => 'IT'] as $dept => $deptLabel)
+                    @php $cleared = $clearance->{$dept.'_status'} === 'cleared'; @endphp
+                    <div class="chk-item {{ $cleared ? 'done' : '' }}">
+                        @if($cleared)
+                            <svg class="chk-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        @else
+                            <svg class="chk-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="9"/>
+                            </svg>
+                        @endif
+                        {{ $deptLabel }}
+                    </div>
+                @endforeach
+            </div>
+            @endif
+
+            {{-- Actions --}}
+            <div class="card-actions">
+
+                {{-- RECEPTION --}}
+                @if($role === 'reception')
+                    @if($status !== 'vacant')
+                    <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
+                        @csrf @method('PATCH')
+                        <input type="hidden" name="status" value="vacant">
+                        <button class="act-btn btn-v" style="width:100%">Vacant</button>
+                    </form>
+                    @endif
+                    @if($status !== 'inhouse')
+                    <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
+                        @csrf @method('PATCH')
+                        <input type="hidden" name="status" value="inhouse">
+                        <button class="act-btn btn-i" style="width:100%">In House</button>
+                    </form>
+                    @endif
+                    @if($status !== 'departure')
+                    <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
+                        @csrf @method('PATCH')
+                        <input type="hidden" name="status" value="departure">
+                        <button class="act-btn btn-d" style="width:100%">Departure</button>
+                    </form>
+                    @endif
+                @endif
+
+                {{-- HOUSEKEEPING --}}
+                @if($role === 'housekeeping')
+                    @if($status === 'departure' && $clearance && $clearance->housekeeping_status === 'pending')
+                        <form method="POST" action="{{ route('rooms.clear', [$room, 'housekeeping']) }}" style="flex:1">
+                            @csrf @method('PATCH')
+                            <button class="act-btn btn-c" style="width:100%">Mark Cleaned</button>
+                        </form>
+                    @elseif($status === 'departure' && $clearance && $clearance->housekeeping_status === 'cleared')
+                        <span class="cleared-label">✓ Cleaned by you</span>
+                    @else
+                        <span class="no-action">No action needed</span>
+                    @endif
+                @endif
+
+                {{-- MAINTENANCE --}}
+                @if($role === 'maintenance')
+                    @if($status === 'departure' && $clearance && $clearance->maintenance_status === 'pending')
+                        <form method="POST" action="{{ route('rooms.clear', [$room, 'maintenance']) }}" style="flex:1">
+                            @csrf @method('PATCH')
+                            <button class="act-btn btn-c" style="width:100%">Mark Checked</button>
+                        </form>
+                    @elseif($status === 'departure' && $clearance && $clearance->maintenance_status === 'cleared')
+                        <span class="cleared-label">✓ Checked by you</span>
+                    @else
+                        <span class="no-action">No action needed</span>
+                    @endif
+                @endif
+
+                {{-- IT --}}
+                @if($role === 'it')
+                    @if($status === 'departure' && $clearance && $clearance->it_status === 'pending')
+                        <form method="POST" action="{{ route('rooms.clear', [$room, 'it']) }}" style="flex:1">
+                            @csrf @method('PATCH')
+                            <button class="act-btn btn-c" style="width:100%">Mark Checked</button>
+                        </form>
+                    @elseif($status === 'departure' && $clearance && $clearance->it_status === 'cleared')
+                        <span class="cleared-label">✓ Checked by you</span>
+                    @else
+                        <span class="no-action">No action needed</span>
+                    @endif
+                @endif
+
+                {{-- SUPERVISOR --}}
+                @if($role === 'supervisor' && $status === 'departure' && $clearance)
+                    @php
+                        $allDone = $clearance->housekeeping_status === 'cleared'
+                            && $clearance->maintenance_status === 'cleared'
+                            && $clearance->it_status === 'cleared';
+                    @endphp
+                    <form method="POST" action="{{ route('rooms.confirm', $room) }}" style="flex:1">
+                        @csrf @method('PATCH')
+                        <button class="act-btn btn-p" style="width:100%"
+                            @unless($allDone) disabled title="All departments must clear first" @endunless>
+                            Confirm Room
+                        </button>
+                    </form>
+                @endif
+
+            </div>
+
+        </div>
+    @endforeach
+    </div>
 </div>
-@else
+@empty
 <div class="empty-state">
     <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
         <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16M3 21h18M9 21v-3.5A1.5 1.5 0 0110.5 16h3a1.5 1.5 0 011.5 1.5V21"/>
     </svg>
     <p>No rooms yet. Add rooms from the Manage Rooms page.</p>
 </div>
-@endif
+@endforelse
 
 @endsection
 
@@ -320,6 +334,7 @@
 <script>
     const tabs   = document.querySelectorAll('.ftab');
     const cards  = document.querySelectorAll('.room-card');
+    const floors = document.querySelectorAll('.floor-section');
     const search = document.getElementById('roomSearch');
 
     tabs.forEach(t => t.addEventListener('click', () => {
@@ -333,10 +348,16 @@
     function filter() {
         const f = document.querySelector('.ftab.active').dataset.filter;
         const q = search.value.toLowerCase().trim();
+
         cards.forEach(c => {
             const statusOk = f === 'all' || c.dataset.status === f;
             const searchOk = !q || c.dataset.room.toLowerCase().includes(q);
             c.style.display = (statusOk && searchOk) ? '' : 'none';
+        });
+
+        floors.forEach(s => {
+            const hasVisible = [...s.querySelectorAll('.room-card')].some(c => c.style.display !== 'none');
+            s.style.display = hasVisible ? '' : 'none';
         });
     }
 </script>
