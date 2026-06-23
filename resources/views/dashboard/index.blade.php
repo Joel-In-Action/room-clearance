@@ -157,7 +157,7 @@
     </div>
     <div class="stat-card s-confirmed">
         <div class="stat-val" style="color:var(--confirmed)">{{ $stats['confirmed'] }}</div>
-        <div class="stat-lbl">Confirmed</div>
+        <div class="stat-lbl">Room Ready</div>
     </div>
 </div>
 
@@ -177,7 +177,7 @@
         <button class="ftab" data-filter="vacant">Vacant</button>
         <button class="ftab" data-filter="inhouse">In House</button>
         <button class="ftab" data-filter="departure">Departure</button>
-        <button class="ftab" data-filter="confirmed">Confirmed</button>
+        <button class="ftab" data-filter="confirmed">Room Ready</button>
     </div>
 </div>
 

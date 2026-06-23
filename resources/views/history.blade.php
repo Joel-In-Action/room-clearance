@@ -200,7 +200,7 @@
         <div class="stat-value">
             {{ $clearances->where('is_completed', true)->count() }}
         </div>
-        <div class="stat-label">Completed</div>
+        <div class="stat-label">Room Ready</div>
     </div>
 
     <div class="stat-card">
