@@ -120,6 +120,11 @@
     color:#f87171;
 }
 
+.badge-undermaintenance{
+    background:rgba(249,115,22,.15);
+    color:#fb923c;
+}
+
 .success{
     color:#22c55e;
     font-weight:600;
@@ -259,12 +264,9 @@
                 </td>
 
                 <td>
-                    <span class="badge badge-departure">
+                    <span class="badge badge-{{ $clearance->status }}">
                         {{ ucfirst($clearance->status) }}
                     </span>
-
-                    
-
                 </td>
 
                 <td>

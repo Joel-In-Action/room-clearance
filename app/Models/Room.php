@@ -47,7 +47,7 @@ class Room extends Model
 
     // ── Display state ────────────────────────────────────────────
 
-        public function getDisplayStateAttribute(): array
+    public function getDisplayStateAttribute(): array
     {
         $c = $this->relationLoaded('latestClearance')
             ? $this->latestClearance
@@ -65,6 +65,10 @@ class Room extends Model
  
         if ($status === 'confirmed') {
             return ['key' => 'ready', 'label' => 'Confirmed — Ready'];
+        }
+
+        if ($status === 'undermaintenance') {
+            return ['key' => 'undermaintenance', 'label' => 'Under Maintenance'];
         }
  
         // departure

@@ -22,6 +22,7 @@
             --vacant:      #22C55E;
             --inhouse:     #3B82F6;
             --departure:   #EF4444;
+            --undermaintenance: #f97316;
             --waiting:     #F59E0B;
             --ready:       #A855F7;
             --accent:      #F59E0B;

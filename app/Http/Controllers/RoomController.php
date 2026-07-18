@@ -297,7 +297,6 @@ class RoomController extends Controller
             'awaiting_supervisor' => $rooms->filter(fn($r) => $r->display_state['key'] === 'waiting')->count(),
         ];
 
-
         $clearances = RoomClearance::with([
             'room',
             'housekeepingBy',
