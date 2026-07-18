@@ -68,15 +68,21 @@
             justify-content: space-between;
         }
 
-        .brand-left { display: flex; align-items: center; gap: 12px; }
-
-        .brand-icon {
-            width: 38px; height: 38px;
-            background: var(--accent);
+        .brand-logo {
+            width: 210px;
             border-radius: 9px;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 20px;
             flex-shrink: 0;
+            overflow: hidden; /* to contain the logo */
+        }
+
+        .brand-logo img {
+            max-width: 70%;
+            max-height: 70%;
+            display: block;
         }
 
         .sidebar-brand p  { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; }
@@ -261,9 +267,8 @@
 <aside id="sidebar">
 
     <div class="sidebar-brand">
-        <div class="brand-left">
-            <div class="brand-icon">🏨</div>
-            <p>Room Management</p>
+        <div class="brand-logo">
+            <img src="{{ asset('Logo.png')}}" alt="Logo" >
         </div>
         <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close menu">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
