@@ -40,10 +40,13 @@ class ProfileController extends Controller
     /**
      * Display the user's profile form.
      */
-    public function edit(Request $request): View
+    public function edit($user): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
+        // dd($user);
+        $user = User::findOrFail($user);
+
+        return view('admin.edit', [
+            'user' => $user,
         ]);
     }
 

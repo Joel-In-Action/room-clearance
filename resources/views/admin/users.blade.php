@@ -243,7 +243,7 @@
                     </td>
 
                     <td>
-                        <button class="btn-edit"><a href="/user/{{ $user->id }}/edit">Edit</a></button>
+                        <button class="btn-edit"><a href="/user/edit/{{ $user->id }}">Edit</a></button>
                         <form action="/user/{{ $user->id }}" method="POST" style="display:inline;">
                             @csrf
                             @method('DELETE')

@@ -13,7 +13,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::get('user', [ProfileController::class, 'index'])->name('users.index');
         Route::post('user', [ProfileController::class, 'store'])->name('users.store');
-        Route::get('user/{user}/edit', [ProfileController::class, 'edit'])->name('users.edit');
+        Route::get('user/edit/{user}', [ProfileController::class, 'edit'])->name('users.edit');
         Route::put('user/{user}', [ProfileController::class, 'update'])->name('users.update');
         Route::delete('user/{user}', [ProfileController::class, 'destroy'])->name('users.destroy');
 
