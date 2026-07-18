@@ -186,7 +186,11 @@
     }
 }
 </style>
-
+@if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
 <div class="page-header">
 
     <div class="page-title">
@@ -214,6 +218,7 @@
                 <th>Name</th>
                 <th>Email</th>
                 <th>Role</th>
+                <th>Actions</th>
             </tr>
         </thead>
 
@@ -237,12 +242,21 @@
                         </span>
                     </td>
 
+                    <td>
+                        <button class="btn-edit"><a href="/user/{{ $user->id }}/edit">Edit</a></button>
+                        <form action="/user/{{ $user->id }}" method="POST" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-delete" onclick="return confirm('Are you sure?')">Delete</button>
+                        </form>                    
+                    </td>
+
                 </tr>
 
             @empty
 
                 <tr>
-                    <td colspan="3">
+                    <td colspan="4">
                         <div class="empty-state">
                             No users found.
                         </div>
