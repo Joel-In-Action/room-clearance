@@ -23,12 +23,15 @@ class DashboardController extends Controller
         })->sortBy(function ($group, $key) {
             return (int) filter_var($key, FILTER_SANITIZE_NUMBER_INT);
         });
+        dd($stats);
+
  
         $stats = [
             'total'               => $rooms->count(),
             'vacant'              => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'vacant')->count(),
             'inhouse'             => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'inhouse')->count(),
             'departure'           => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'departure')->count(),
+            'undermaintenance'    => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'undermaintenance')->count(),
             'awaiting_supervisor' => $rooms->filter(fn($r) => $r->display_state['key'] === 'waiting')->count(),
         ];
  
@@ -61,6 +64,7 @@ class DashboardController extends Controller
             'inhouse'             => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'inhouse')->count(),
             'departure'           => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'departure')->count(),
             'awaiting_supervisor' => $rooms->filter(fn($r) => $r->display_state['key'] === 'waiting')->count(),
+            'undermaintenance'    => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'undermaintenance')->count(),
             'confirmed'           => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'confirmed')->count(),
         ];
  

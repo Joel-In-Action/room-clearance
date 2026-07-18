@@ -139,6 +139,10 @@
         <div class="stat-val">{{ $stats['total'] }}</div>
         <div class="stat-lbl">Total Rooms</div>
     </div>
+    <div class="stat-card s-undermaintenance">
+        <div class="stat-val" style="color:var(--undermaintenance)">{{ $stats['undermaintenance'] }}</div>
+        <div class="stat-lbl">Under Maintenance</div>
+    </div>
     <div class="stat-card s-vacant">
         <div class="stat-val" style="color:var(--vacant)">{{ $stats['vacant'] }}</div>
         <div class="stat-lbl">Vacant</div>
@@ -174,6 +178,7 @@
 
     <div class="filter-tabs">
         <button class="ftab active" data-filter="all">All</button>
+        <button class="ftab" data-filter="undermaintenance">Under Maintenance</button>
         <button class="ftab" data-filter="vacant">Vacant</button>
         <button class="ftab" data-filter="inhouse">In House</button>
         <button class="ftab" data-filter="departure">Departure</button>
@@ -199,6 +204,7 @@
 
             $cardClass = match($state['key']) {
                 'vacant'    => 'st-vacant',
+                'undermaintenance' => 'st-undermaintenance',
                 'inhouse'   => 'st-inhouse',
                 'waiting'   => 'st-waiting',
                 'ready'     => 'st-ready',
@@ -207,6 +213,7 @@
             };
             $pillClass = match($state['key']) {
                 'vacant'    => 'pv',
+                'undermaintenance' => 'pu',
                 'inhouse'   => 'pi',
                 'waiting'   => 'pw',
                 'ready'     => 'pr',
@@ -271,6 +278,13 @@
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="departure">
                         <button class="act-btn btn-d" style="width:100%">Departure</button>
+                    </form>
+                    @endif
+                    @if($status !== 'undermaintenance')
+                    <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
+                        @csrf @method('PATCH')
+                        <input type="hidden" name="status" value="undermaintenance">
+                        <button class="act-btn btn-u" style="width:100%">Under Maintenance</button>
                     </form>
                     @endif
                 @endif

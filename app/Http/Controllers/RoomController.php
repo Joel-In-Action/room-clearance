@@ -24,6 +24,8 @@ class RoomController extends Controller
 
             'departure' => RoomClearance::where('status','departure')->count(),
 
+            'undermaintenance' => RoomClearance::where('status','undermaintenance')->count(),
+
             'awaiting_supervisor' => RoomClearance::where(
                 'supervisor_status',
                 'pending'
@@ -91,7 +93,7 @@ class RoomController extends Controller
     public function setStatus(Request $request, Room $room)
     {
         $request->validate([
-            'status' => 'required|in:vacant,inhouse,departure'
+            'status' => 'required|in:vacant,inhouse,departure,undermaintenance',
         ]);
 
         $status = $request->status;
@@ -150,6 +152,26 @@ class RoomController extends Controller
                     RoomClearance::create([
                         'room_id' => $room->id,
                         'status'  => 'departure',
+                    ]);
+                }
+
+                break;
+
+            case 'undermaintenance':
+
+                // Room under maintenance
+
+                if ($active) {
+
+                    $active->update([
+                        'status' => 'undermaintenance'
+                    ]);
+                }
+                else {
+
+                    RoomClearance::create([
+                        'room_id' => $room->id,
+                        'status'  => 'undermaintenance',
                     ]);
                 }
 
@@ -269,6 +291,7 @@ class RoomController extends Controller
             'vacant'              => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'vacant')->count(),
             'inhouse'             => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'inhouse')->count(),
             'departure'           => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'departure')->count(),
+            'undermaintenance'    => $rooms->filter(fn($r) => ($r->latestClearance->status ?? 'vacant') === 'undermaintenance')->count(),
             'awaiting_supervisor' => $rooms->filter(fn($r) => $r->display_state['key'] === 'waiting')->count(),
         ];
 
