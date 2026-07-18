@@ -218,6 +218,11 @@
         <div class="stat-label">Departure</div>
     </div>
 
+    <div class="stat-card">
+        <div class="stat-value">{{ $stats['undermaintenance'] }}</div>
+        <div class="stat-label">Under Maintenance</div>
+    </div>
+
 </div>
 
 <div class="mobile-scroll-hint">
@@ -254,22 +259,11 @@
                 </td>
 
                 <td>
+                    <span class="badge badge-departure">
+                        {{ ucfirst($clearance->status) }}
+                    </span>
 
-                    @if($clearance->status === 'vacant')
-                        <span class="badge badge-vacant">
-                            Vacant
-                        </span>
-
-                    @elseif($clearance->status === 'inhouse')
-                        <span class="badge badge-inhouse">
-                            In House
-                        </span>
-
-                    @else
-                        <span class="badge badge-departure">
-                            Departure
-                        </span>
-                    @endif
+                    
 
                 </td>
 

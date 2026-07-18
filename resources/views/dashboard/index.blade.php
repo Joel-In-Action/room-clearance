@@ -30,6 +30,7 @@
     .stat-card.s-departure::before  { background: var(--departure); }
     .stat-card.s-waiting::before    { background: var(--waiting); }
     .stat-card.s-confirmed::before  { background: var(--confirmed); }
+    .stat-card.s-undermaintenance::before { background: var(--undermaintenance); }
 
     .stat-val { font-size: 26px; font-weight: 700; font-family: 'JetBrains Mono', monospace; line-height: 1; color: var(--text); }
     .stat-lbl { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); margin-top: 5px; white-space: nowrap; }
@@ -78,6 +79,7 @@
     .room-card.st-waiting   { border-left-color: var(--waiting); }
     .room-card.st-ready     { border-left-color: var(--ready); }
     .room-card.st-confirmed { border-left-color: var(--confirmed); }
+    .room-card.st-undermaintenance { border-left-color: var(--undermaintenance); }
 
     .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .room-num    { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: var(--text); line-height: 1; }
@@ -89,6 +91,7 @@
     .s-pill.pw { background: rgba(245,158,11,.15); color: #fde68a; }
     .s-pill.pr { background: rgba(168,85,247,.15); color: #d8b4fe; }
     .s-pill.pc { background: rgba(20,184,166,.15); color: #5eead4; }
+    .s-pill.pu { background: rgba(249,115,22,.15); color: #fdba74; }
 
     /* Clearance checklist */
     .chk-list { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
@@ -112,6 +115,7 @@
     .btn-d { background: rgba(239,68,68,.12);  color: #fca5a5;  border-color: rgba(239,68,68,.2); }
     .btn-c { background: rgba(245,158,11,.12); color: #fde68a;  border-color: rgba(245,158,11,.2); }
     .btn-p { background: rgba(168,85,247,.12); color: #d8b4fe;  border-color: rgba(168,85,247,.2); }
+    .btn-u { background: rgba(249,115,22,.12); color: #fdba74; border-color: rgba(249,115,22,.2); }
 
     .no-action     { font-size: 11px; color: var(--text-dim);  width: 100%; text-align: center; padding: 4px 0; }
     .cleared-label { font-size: 11px; color: var(--vacant);    width: 100%; text-align: center; padding: 4px 0; }

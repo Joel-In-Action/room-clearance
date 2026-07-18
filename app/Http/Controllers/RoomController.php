@@ -137,6 +137,26 @@ class RoomController extends Controller
 
                 break;
 
+            case 'undermaintenance':
+
+                // Room under maintenance
+
+                if ($active) {
+
+                    $active->update([
+                        'status' => 'undermaintenance'
+                    ]);
+                }
+                else {
+
+                    RoomClearance::create([
+                        'room_id' => $room->id,
+                        'status'  => 'undermaintenance',
+                    ]);
+                }
+
+                break;
+
             case 'departure':
 
                 // Guest checking out
@@ -157,25 +177,7 @@ class RoomController extends Controller
 
                 break;
 
-            case 'undermaintenance':
-
-                // Room under maintenance
-
-                if ($active) {
-
-                    $active->update([
-                        'status' => 'undermaintenance'
-                    ]);
-                }
-                else {
-
-                    RoomClearance::create([
-                        'room_id' => $room->id,
-                        'status'  => 'undermaintenance',
-                    ]);
-                }
-
-                break;
+            
         }
 
         return back()->with(
