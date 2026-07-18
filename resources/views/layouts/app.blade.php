@@ -291,6 +291,7 @@
         <div class="leg-item"><div class="leg-dot" style="background:var(--vacant)"></div>Vacant</div>
         <div class="leg-item"><div class="leg-dot" style="background:var(--inhouse)"></div>In House</div>
         <div class="leg-item"><div class="leg-dot" style="background:var(--departure)"></div>Departure — Pending</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--undermaintenance)"></div>Under Maintenance</div>
         <div class="leg-item"><div class="leg-dot" style="background:var(--waiting)"></div>Awaiting Supervisor</div>
         <div class="leg-item"><div class="leg-dot" style="background:var(--ready)"></div>Confirmed — Ready</div>
     </div>
