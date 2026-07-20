@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Room;
+use App\Models\RoomClearance;
 
 class RoomSeeder extends Seeder
 {
@@ -36,7 +37,15 @@ class RoomSeeder extends Seeder
         ];
 
         foreach ($rooms as $number) {
-            Room::firstOrCreate(['room_number' => (string) $number]);
+            $room = Room::firstOrCreate(['room_number' => (string) $number]);
+
+            // Give every new room an initial vacant clearance if it doesn't have one yet
+            if (! $room->activeClearance) {
+                RoomClearance::create([
+                    'room_id' => $room->id,
+                    'status'  => 'vacant',
+                ]);
+            }
         }
 
         $this->command->info('Rooms seeded: ' . count($rooms) . ' rooms total.');

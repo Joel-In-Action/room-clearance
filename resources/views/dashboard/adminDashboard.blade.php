@@ -1,21 +1,22 @@
+{{-- resources/views/dashboard/index.blade.php --}}
 @extends('layouts.normal')
 
 @section('title', 'Room Board')
 
 @push('styles')
 <style>
-    /* ── Stats ── */
+    /* ── Stats (single row, 6 columns) ── */
     .stats-row {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 12px;
-        margin-bottom: 24px;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 10px;
+        margin-bottom: 22px;
     }
     .stat-card {
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 16px 18px;
+        padding: 13px 15px;
         position: relative; overflow: hidden;
     }
     .stat-card::before {
@@ -23,13 +24,16 @@
         position: absolute; top: 0; left: 0; right: 0;
         height: 3px;
     }
-    .stat-card.s-total::before    { background: var(--surface-2); }
-    .stat-card.s-vacant::before   { background: var(--vacant); }
-    .stat-card.s-inhouse::before  { background: var(--inhouse); }
-    .stat-card.s-departure::before{ background: var(--departure); }
-    .stat-card.s-waiting::before  { background: var(--waiting); }
-    .stat-val { font-size: 30px; font-weight: 700; font-family: 'JetBrains Mono', monospace; line-height: 1; color: var(--text); }
-    .stat-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); margin-top: 6px; }
+    .stat-card.s-total::before      { background: var(--surface-2); }
+    .stat-card.s-vacant::before     { background: var(--vacant); }
+    .stat-card.s-inhouse::before    { background: var(--inhouse); }
+    .stat-card.s-departure::before  { background: var(--departure); }
+    .stat-card.s-waiting::before    { background: var(--waiting); }
+    .stat-card.s-confirmed::before  { background: var(--confirmed); }
+    .stat-card.s-undermaintenance::before { background: var(--undermaintenance); }
+
+    .stat-val { font-size: 26px; font-weight: 700; font-family: 'JetBrains Mono', monospace; line-height: 1; color: var(--text); }
+    .stat-lbl { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); margin-top: 5px; white-space: nowrap; }
 
     /* ── Toolbar ── */
     .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
@@ -74,6 +78,8 @@
     .room-card.st-departure { border-left-color: var(--departure); }
     .room-card.st-waiting   { border-left-color: var(--waiting); }
     .room-card.st-ready     { border-left-color: var(--ready); }
+    .room-card.st-confirmed { border-left-color: var(--confirmed); }
+    .room-card.st-undermaintenance { border-left-color: var(--undermaintenance); }
 
     .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .room-num    { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: var(--text); line-height: 1; }
@@ -84,6 +90,8 @@
     .s-pill.pd { background: rgba(239,68,68,.15);  color: #fca5a5; }
     .s-pill.pw { background: rgba(245,158,11,.15); color: #fde68a; }
     .s-pill.pr { background: rgba(168,85,247,.15); color: #d8b4fe; }
+    .s-pill.pc { background: rgba(20,184,166,.15); color: #5eead4; }
+    .s-pill.pu { background: rgba(249,115,22,.15); color: #fdba74; }
 
     /* Clearance checklist */
     .chk-list { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
@@ -107,6 +115,7 @@
     .btn-d { background: rgba(239,68,68,.12);  color: #fca5a5;  border-color: rgba(239,68,68,.2); }
     .btn-c { background: rgba(245,158,11,.12); color: #fde68a;  border-color: rgba(245,158,11,.2); }
     .btn-p { background: rgba(168,85,247,.12); color: #d8b4fe;  border-color: rgba(168,85,247,.2); }
+    .btn-u { background: rgba(249,115,22,.12); color: #fdba74; border-color: rgba(249,115,22,.2); }
 
     .no-action     { font-size: 11px; color: var(--text-dim);  width: 100%; text-align: center; padding: 4px 0; }
     .cleared-label { font-size: 11px; color: var(--vacant);    width: 100%; text-align: center; padding: 4px 0; }
@@ -115,16 +124,28 @@
     .empty-state { text-align: center; padding: 60px 20px; color: var(--text-dim); }
     .empty-state svg { width: 44px; height: 44px; margin: 0 auto 14px; display: block; opacity: .4; }
     .empty-state p   { font-size: 14px; }
+
+    /* ── Responsive: collapse to 3-col on narrow screens ── */
+    @media (max-width: 900px) {
+        .stats-row { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 520px) {
+        .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
 </style>
 @endpush
 
 @section('content')
 
-{{-- Stats --}}
+{{-- Stats — single row, 6 columns --}}
 <div class="stats-row">
     <div class="stat-card s-total">
         <div class="stat-val">{{ $stats['total'] }}</div>
         <div class="stat-lbl">Total Rooms</div>
+    </div>
+    <div class="stat-card s-undermaintenance">
+        <div class="stat-val" style="color:var(--undermaintenance)">{{ $stats['undermaintenance'] }}</div>
+        <div class="stat-lbl">Under Maintenance</div>
     </div>
     <div class="stat-card s-vacant">
         <div class="stat-val" style="color:var(--vacant)">{{ $stats['vacant'] }}</div>
@@ -136,11 +157,15 @@
     </div>
     <div class="stat-card s-departure">
         <div class="stat-val" style="color:var(--departure)">{{ $stats['departure'] }}</div>
-        <div class="stat-lbl">Departures</div>
+        <div class="stat-lbl">Departure</div>
     </div>
     <div class="stat-card s-waiting">
         <div class="stat-val" style="color:var(--waiting)">{{ $stats['awaiting_supervisor'] }}</div>
-        <div class="stat-lbl">Awaiting Supervisor</div>
+        <div class="stat-lbl">Awaiting Sup.</div>
+    </div>
+    <div class="stat-card s-confirmed">
+        <div class="stat-val" style="color:var(--confirmed)">{{ $stats['confirmed'] }}</div>
+        <div class="stat-lbl">Room Ready</div>
     </div>
 </div>
 
@@ -157,9 +182,11 @@
 
     <div class="filter-tabs">
         <button class="ftab active" data-filter="all">All</button>
+        <button class="ftab" data-filter="undermaintenance">Under Maintenance</button>
         <button class="ftab" data-filter="vacant">Vacant</button>
         <button class="ftab" data-filter="inhouse">In House</button>
         <button class="ftab" data-filter="departure">Departure</button>
+        <button class="ftab" data-filter="confirmed">Room Ready</button>
     </div>
 </div>
 
@@ -174,30 +201,34 @@
     <div class="rooms-grid">
     @foreach($rooms as $room)
         @php
-            // ── KEY FIX: use latestClearance not currentClearance ──
             $clearance = $room->latestClearance ?? $room->activeClearance;
             $status    = $clearance ? $clearance->status : 'vacant';
             $state     = $room->display_state;
             $role      = auth()->user()->role;
 
             $cardClass = match($state['key']) {
-                'vacant'  => 'st-vacant',
-                'inhouse' => 'st-inhouse',
-                'waiting' => 'st-waiting',
-                'ready'   => 'st-ready',
-                default   => 'st-departure',
+                'vacant'    => 'st-vacant',
+                'undermaintenance' => 'st-undermaintenance',
+                'inhouse'   => 'st-inhouse',
+                'waiting'   => 'st-waiting',
+                'ready'     => 'st-ready',
+                'confirmed' => 'st-confirmed',
+                default     => 'st-departure',
             };
             $pillClass = match($state['key']) {
-                'vacant'  => 'pv',
-                'inhouse' => 'pi',
-                'waiting' => 'pw',
-                'ready'   => 'pr',
-                default   => 'pd',
+                'vacant'    => 'pv',
+                'undermaintenance' => 'pu',
+                'inhouse'   => 'pi',
+                'waiting'   => 'pw',
+                'ready'     => 'pr',
+                'confirmed' => 'pc',
+                default     => 'pd',
             };
         @endphp
 
         <div class="room-card {{ $cardClass }}"
              data-status="{{ $status }}"
+             data-state="{{ $state['key'] }}"
              data-room="{{ $room->room_number }}">
 
             {{-- Header --}}
@@ -253,6 +284,13 @@
                         <button class="act-btn btn-d" style="width:100%">Departure</button>
                     </form>
                     @endif
+                    @if($status !== 'undermaintenance')
+                    <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
+                        @csrf @method('PATCH')
+                        <input type="hidden" name="status" value="undermaintenance">
+                        <button class="act-btn btn-u" style="width:100%">Under Maintenance</button>
+                    </form>
+                    @endif
                 @endif
 
                 {{-- HOUSEKEEPING --}}
@@ -263,7 +301,7 @@
                             <button class="act-btn btn-c" style="width:100%">Mark Cleaned</button>
                         </form>
                     @elseif($status === 'departure' && $clearance && $clearance->housekeeping_status === 'cleared')
-                        <span class="cleared-label">✓ Cleaned by you</span>
+                        <span class="cleared-label">✓ Cleaned</span>
                     @else
                         <span class="no-action">No action needed</span>
                     @endif
@@ -277,7 +315,7 @@
                             <button class="act-btn btn-c" style="width:100%">Mark Checked</button>
                         </form>
                     @elseif($status === 'departure' && $clearance && $clearance->maintenance_status === 'cleared')
-                        <span class="cleared-label">✓ Checked by you</span>
+                        <span class="cleared-label">✓ Checked</span>
                     @else
                         <span class="no-action">No action needed</span>
                     @endif
@@ -291,7 +329,7 @@
                             <button class="act-btn btn-c" style="width:100%">Mark Checked</button>
                         </form>
                     @elseif($status === 'departure' && $clearance && $clearance->it_status === 'cleared')
-                        <span class="cleared-label">✓ Checked by you</span>
+                        <span class="cleared-label">✓ Checked</span>
                     @else
                         <span class="no-action">No action needed</span>
                     @endif
@@ -311,6 +349,11 @@
                             Confirm Room
                         </button>
                     </form>
+                @endif
+
+                {{-- Confirmed rooms — no further action for any role --}}
+                @if($status === 'confirmed')
+                    <span class="cleared-label">✓ Room confirmed</span>
                 @endif
 
             </div>
@@ -350,7 +393,10 @@
         const q = search.value.toLowerCase().trim();
 
         cards.forEach(c => {
-            const statusOk = f === 'all' || c.dataset.status === f;
+            // Match either the raw DB status OR the display state key (handles 'confirmed')
+            const s = c.dataset.status;
+            const k = c.dataset.state;
+            const statusOk = f === 'all' || s === f || k === f;
             const searchOk = !q || c.dataset.room.toLowerCase().includes(q);
             c.style.display = (statusOk && searchOk) ? '' : 'none';
         });

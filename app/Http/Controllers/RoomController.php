@@ -106,14 +106,17 @@ class RoomController extends Controller
         switch ($status) {
 
             case 'vacant':
+                if ($active) {
 
-                // Only used for brand new rooms
-                if (!$active) {
+                    $active->update([
+                        'status' => 'vacant'
+                    ]);
+                }
+                else {
 
                     RoomClearance::create([
                         'room_id' => $room->id,
-                        'status'  => 'vacant',
-                        'is_completed' => true,
+                        'status'  => 'undermaintenance',
                     ]);
                 }
 
@@ -203,8 +206,11 @@ class RoomController extends Controller
         $clearance = $room->latestClearance ?? $room->activeClearance;
  
         // Room must be in departure state
-        if (! $clearance || $clearance->status !== 'departure') {
-            return back()->with('error', "Room {$room->room_number} is not in departure state.");
+        // if (! $clearance || $clearance->status !== 'departure') {
+        //     return back()->with('error', "Room {$room->room_number} is not in departure state.");
+        // }
+        if (! $clearance || ! in_array($clearance->status, ['departure', 'vacant', 'undermaintenance'])) {
+            return back()->with('error', "Room {$room->room_number} is not in a clearable state.");
         }
  
         // Already cleared — nothing to do
@@ -227,8 +233,11 @@ class RoomController extends Controller
     {
         $clearance = $room->latestClearance ?? $room->activeClearance;
  
-        if (! $clearance || $clearance->status !== 'departure') {
-            return back()->with('error', "Room {$room->room_number} is not in departure state.");
+        // if (! $clearance || $clearance->status !== 'departure') {
+        //     return back()->with('error', "Room {$room->room_number} is not in departure state.");
+        // }
+        if (! $clearance || ! in_array($clearance->status, ['departure', 'vacant', 'undermaintenance'])) {
+            return back()->with('error', "Room {$room->room_number} is not in a clearable state.");
         }
  
         $pending = [];

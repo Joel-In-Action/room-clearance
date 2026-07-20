@@ -46,8 +46,54 @@ class Room extends Model
     }
 
     // ── Display state ────────────────────────────────────────────
-
     public function getDisplayStateAttribute(): array
+{
+    $c = $this->relationLoaded('latestClearance')
+        ? $this->latestClearance
+        : $this->activeClearance;
+
+    $status = $c ? $c->status : 'vacant';
+
+    if ($status === 'inhouse') {
+        return ['key' => 'inhouse', 'label' => 'In House'];
+    }
+
+    if ($status === 'confirmed') {
+        return ['key' => 'ready', 'label' => 'Confirmed — Ready'];
+    }
+
+    // departure, vacant, undermaintenance all share the same clearance workflow
+    if (in_array($status, ['departure', 'vacant', 'undermaintenance'])) {
+
+        $originLabel = match($status) {
+            'vacant'           => 'Vacant',
+            'undermaintenance' => 'Under Maintenance',
+            default            => 'Departure',
+        };
+
+        if (! $c) {
+            return ['key' => $this->status, 'label' => $originLabel . ' — Pending'];
+        }
+
+        $allChecked = $c->housekeeping_status === 'cleared'
+            && $c->maintenance_status === 'cleared'
+            && $c->it_status          === 'cleared';
+
+        if ($allChecked && $c->supervisor_status === 'confirmed') {
+            return ['key' => 'ready', 'label' => 'Ready'];
+        }
+
+        if ($allChecked) {
+            return ['key' => 'waiting', 'label' => $originLabel . ' — Awaiting Supervisor'];
+        }
+
+        return ['key' => $status, 'label' => $originLabel . ' — Pending'];
+    }
+
+    return ['key' => 'vacant', 'label' => 'Vacant'];
+}
+
+    public function getDisplayStateAttribute_backup(): array
     {
         $c = $this->relationLoaded('latestClearance')
             ? $this->latestClearance
