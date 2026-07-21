@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('room_clearances', function (Blueprint $table) {
             $table->id();
             $table->foreignId('room_id')->constrained()->cascadeOnDelete();
-            $table->enum('status', ['confirmed', 'vacant', 'departure', 'inhouse', 'undermaintenance'])->default('vacant');
+            $table->enum('status', ['confirmed', 'vacant', 'departure', 'inhouse', 'undermaintenance', 'arrival'])->default('vacant');
             
             $table->enum('housekeeping_status', ['pending','cleared'])->default('pending');
             $table->foreignId('housekeeping_by')->nullable()->constrained('users');

@@ -52,142 +52,36 @@ class RoomController extends Controller
     }
 
     // ── Reception: set room status ───────────────────────────────
-
-    // public function setStatus(Request $request, Room $room)
-    // {
-    //     $request->validate(['status' => 'required|in:vacant,departure,inhouse']);
- 
-    //     $status = $request->status;
-    //     $active = $room->latestClearance ?? $room->activeClearance;
- 
-    //     if ($status === 'departure') {
-    //         // Close out whatever clearance cycle was open before starting a new one
-    //         if ($active) {
-    //             $active->update(['is_completed' => true]);
-    //         }
-    //         RoomClearance::create([
-    //             'room_id' => $room->id,
-    //             'status'  => 'departure',
-    //         ]);
-    //     } elseif ($active) {
-    //         if ($status === 'vacant') {
-    //             // This is the only place a clearance cycle truly closes —
-    //             // whether it's coming from 'inhouse' or from 'confirmed'.
-    //             $active->update(['status' => 'vacant', 'is_completed' => true]);
-    //         } else {
-    //             $active->update(['status' => $status]);
-    //         }
-    //     } else {
-    //         if ($status === 'inhouse') {
-    //             RoomClearance::create([
-    //                 'room_id' => $room->id,
-    //                 'status'  => 'inhouse',
-    //             ]);
-    //         }
-    //         // vacant -> vacant with no active clearance: nothing to do
-    //     }
- 
-    //     return back()->with('success', "Room {$room->room_number} set to " . ucfirst($status) . '.');
-    // }
-
     public function setStatus(Request $request, Room $room)
-    {
-        $request->validate([
-            'status' => 'required|in:vacant,inhouse,departure,undermaintenance',
-        ]);
+{
+    $request->validate(['status' => 'required|in:vacant,departure,inhouse,undermaintenance,arrival']);
 
-        $status = $request->status;
+    $status = $request->status;
+    $active = $room->activeClearance;
 
-        $active = RoomClearance::where('room_id', $room->id)
-            ->where('is_completed', false)
-            ->latest()
-            ->first();
-
-        switch ($status) {
-
-            case 'vacant':
-                if ($active) {
-
-                    $active->update([
-                        'status' => 'vacant'
-                    ]);
-                }
-                else {
-
-                    RoomClearance::create([
-                        'room_id' => $room->id,
-                        'status'  => 'undermaintenance',
-                    ]);
-                }
-
-                break;
-
-            case 'inhouse':
-
-                // Guest checked in
-
-                if ($active) {
-
-                    $active->update([
-                        'is_completed' => true
-                    ]);
-                }
-
-                RoomClearance::create([
-                    'room_id' => $room->id,
-                    'status'  => 'inhouse',
-                ]);
-
-                break;
-
-            case 'undermaintenance':
-
-                // Room under maintenance
-
-                if ($active) {
-
-                    $active->update([
-                        'status' => 'undermaintenance'
-                    ]);
-                }
-                else {
-
-                    RoomClearance::create([
-                        'room_id' => $room->id,
-                        'status'  => 'undermaintenance',
-                    ]);
-                }
-
-                break;
-
-            case 'departure':
-
-                // Guest checking out
-
-                if ($active) {
-
-                    $active->update([
-                        'status' => 'departure'
-                    ]);
-                }
-                else {
-
-                    RoomClearance::create([
-                        'room_id' => $room->id,
-                        'status'  => 'departure',
-                    ]);
-                }
-
-                break;
-
-            
+    if (in_array($status, ['departure', 'vacant', 'undermaintenance', 'arrival'])) {
+        // Close any open clearance first
+        if ($active) {
+            $active->update(['is_completed' => true]);
         }
-
-        return back()->with(
-            'success',
-            "Room {$room->room_number} set to " . ucfirst($status) . '.'
-        );
+        // Open a fresh clearance record — requires housekeeping/maintenance/IT/supervisor checks
+        RoomClearance::create([
+            'room_id' => $room->id,
+            'status'  => $status,
+        ]);
+    } elseif ($active) {
+        // Switching to inhouse: update status on active record
+        $active->update(['status' => $status]);
+    } else {
+        // No active clearance — create one for inhouse
+        RoomClearance::create([
+            'room_id' => $room->id,
+            'status'  => 'inhouse',
+        ]);
     }
+
+    return back()->with('success', "Room {$room->room_number} set to " . ucfirst($status) . '.');
+}
 
     // ── Department clearances ────────────────────────────────────
 
@@ -209,7 +103,7 @@ class RoomController extends Controller
         // if (! $clearance || $clearance->status !== 'departure') {
         //     return back()->with('error', "Room {$room->room_number} is not in departure state.");
         // }
-        if (! $clearance || ! in_array($clearance->status, ['departure', 'vacant', 'undermaintenance'])) {
+        if (! $clearance || ! in_array($clearance->status, ['departure', 'vacant', 'undermaintenance', 'arrival'])) {
             return back()->with('error', "Room {$room->room_number} is not in a clearable state.");
         }
  
@@ -236,7 +130,7 @@ class RoomController extends Controller
         // if (! $clearance || $clearance->status !== 'departure') {
         //     return back()->with('error', "Room {$room->room_number} is not in departure state.");
         // }
-        if (! $clearance || ! in_array($clearance->status, ['departure', 'vacant', 'undermaintenance'])) {
+        if (! $clearance || ! in_array($clearance->status, ['departure', 'vacant', 'undermaintenance', 'arrival'])) {
             return back()->with('error', "Room {$room->room_number} is not in a clearable state.");
         }
  

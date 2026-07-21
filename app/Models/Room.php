@@ -62,12 +62,12 @@ class Room extends Model
         return ['key' => 'ready', 'label' => 'Confirmed — Ready'];
     }
 
-    // departure, vacant, undermaintenance all share the same clearance workflow
-    if (in_array($status, ['departure', 'vacant', 'undermaintenance'])) {
+    if (in_array($status, ['departure', 'vacant', 'undermaintenance', 'arrival'])) {
 
         $originLabel = match($status) {
             'vacant'           => 'Vacant',
             'undermaintenance' => 'Under Maintenance',
+            'arrival'          => 'Arrival',
             default            => 'Departure',
         };
 
@@ -92,49 +92,5 @@ class Room extends Model
 
     return ['key' => 'vacant', 'label' => 'Vacant'];
 }
-
-    public function getDisplayStateAttribute_backup(): array
-    {
-        $c = $this->relationLoaded('latestClearance')
-            ? $this->latestClearance
-            : $this->activeClearance;
- 
-        $status = $c ? $c->status : 'vacant';
- 
-        if ($status === 'vacant') {
-            return ['key' => 'vacant',  'label' => 'Vacant'];
-        }
- 
-        if ($status === 'inhouse') {
-            return ['key' => 'inhouse', 'label' => 'In House'];
-        }
- 
-        if ($status === 'confirmed') {
-            return ['key' => 'ready', 'label' => 'Confirmed — Ready'];
-        }
-
-        if ($status === 'undermaintenance') {
-            return ['key' => 'undermaintenance', 'label' => 'Under Maintenance'];
-        }
- 
-        // departure
-        if (! $c) {
-            return ['key' => 'departure', 'label' => 'Pending'];
-        }
- 
-        $allChecked = $c->housekeeping_status === 'cleared'
-            && $c->maintenance_status === 'cleared'
-            && $c->it_status          === 'cleared';
- 
-        if ($allChecked && $c->supervisor_status === 'confirmed') {
-            return ['key' => 'ready',   'label' => 'Ready'];
-        }
- 
-        if ($allChecked) {
-            return ['key' => 'waiting', 'label' => 'Awaiting Supervisor'];
-        }
- 
-        return ['key' => 'departure', 'label' => 'Pending'];
-    }
 
 }
