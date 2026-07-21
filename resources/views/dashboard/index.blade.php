@@ -184,6 +184,7 @@
         <button class="ftab active" data-filter="all">All</button>
         <button class="ftab" data-filter="undermaintenance">Under Maintenance</button>
         <button class="ftab" data-filter="vacant">Vacant</button>
+        <button class="ftab" data-filter="arrival">Arrival</button>
         <button class="ftab" data-filter="inhouse">In House</button>
         <button class="ftab" data-filter="departure">Departure</button>
         <button class="ftab" data-filter="confirmed">Room Ready</button>

@@ -32,12 +32,17 @@
     .conf-stat-lbl  { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); margin-top: 3px; }
 
     /* ── Table card ── */
-    .table-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        overflow: hidden;
-    }
+    /* ── Table card ── */
+    .table-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x;
+    overscroll-behavior-x:contain;
+}
     .table-card-header {
         padding: 16px 20px;
         border-bottom: 1px solid var(--border);
@@ -56,9 +61,25 @@
         color: var(--text-dim);
     }
 
+    .mobile-scroll-hint {
+        display: none;
+        padding: 0 20px 10px;
+        color: var(--text-dim);
+        font-size: 12px;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
+        overscroll-behavior-x: contain;
+    }
+
     /* ── Table ── */
     table {
         width: 100%;
+        min-width: 900px;
         border-collapse: collapse;
     }
     thead th {
@@ -84,6 +105,15 @@
         font-size: 13px;
         color: var(--text-muted);
         vertical-align: middle;
+    }
+
+    @media (max-width: 768px) {
+        .mobile-scroll-hint {
+            display: block;
+        }
+        table {
+            min-width: 1000px;
+        }
     }
 
     /* Room number cell */
@@ -194,6 +224,20 @@
     .empty-state .empty-icon svg { width: 26px; height: 26px; color: var(--vacant); }
     .empty-state h3 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
     .empty-state p  { font-size: 13px; }
+
+    .table-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+}
+
+table {
+    width: 100%;
+    min-width: 720px; /* forces horizontal scroll instead of column squishing on mobile */
+    border-collapse: collapse;
+}
 </style>
 @endpush
 
@@ -244,10 +288,10 @@
 
 {{-- ── Main table ── --}}
 <div class="table-card">
-    <div class="table-card-header">
-        <h2>Departure Rooms</h2>
-        <span class="header-meta">{{ now()->format('D, d M Y · H:i') }}</span>
-    </div>
+<div class="table-card-header">
+    <h2>Departure Rooms</h2>
+    <span class="header-meta">{{ now()->format('D, d M Y · H:i') }}</span>
+</div>
 
     @if($rooms->count())
     <table>
@@ -358,7 +402,7 @@
         @endforeach
         </tbody>
     </table>
-
+</div>
     @else
     {{-- Empty state --}}
     <div class="empty-state">
