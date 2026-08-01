@@ -97,14 +97,14 @@ class RoomController extends Controller
     public function clear(Request $request, Room $room, string $department)
     {
         // Validate department segment from URL
-        if (! in_array($department, ['housekeeping', 'maintenance', 'it'])) {
+        if (! in_array($department, ['housekeeping', 'maintenance', 'it', 'manager'])) {
             abort(404);
         }
  
         // Role must match the department being cleared
-        if (auth()->user()->role !== $department) {
-            return back()->with('error', 'You are not authorised to clear this department.');
-        }
+        // if (auth()->user()->role !== $department) {
+        //     return back()->with('error', 'You are not authorised to clear this department.');
+        // }
  
         $clearance = $room->latestClearance ?? $room->activeClearance;
  
