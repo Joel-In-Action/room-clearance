@@ -185,6 +185,67 @@
         margin:20px auto;
     }
 }
+
+.action-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.btn-kebab {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.btn-kebab:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-width: 120px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.3);
+    z-index: 50;
+    overflow: hidden;
+}
+.dropdown-menu.open {
+    display: block;
+}
+
+.dropdown-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+}
+.dropdown-item:hover {
+    background: var(--surface-2);
+}
+.dropdown-item-danger {
+    color: #fca5a5;
+}
+.dropdown-item-danger:hover {
+    background: rgba(239,68,68,.1);
+}
 </style>
 @if(session('success'))
     <div class="alert alert-success">
@@ -242,13 +303,30 @@
                         </span>
                     </td>
 
-                    <td>
-                        <button class="btn-edit"><a href="/user/edit/{{ $user->id }}">Edit</a></button>
-                        <form action="/user/{{ $user->id }}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn-delete" onclick="return confirm('Are you sure?')">Delete</button>
-                        </form>                    
+                    <td style="position:relative;">
+                        <div class="action-dropdown">
+                            <button type="button" class="btn-kebab" onclick="toggleDropdown(this, event)">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="5" r="1.5"/>
+                                    <circle cx="12" cy="12" r="1.5"/>
+                                    <circle cx="12" cy="19" r="1.5"/>
+                                </svg>
+                            </button>
+
+                            <div class="dropdown-menu">
+                                <a href="/user/edit/{{ $user->id }}" class="dropdown-item">Edit</a>
+
+                                <form action="/user/{{ $user->id }}" method="POST" style="margin:0;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="dropdown-item dropdown-item-danger"
+                                            onclick="return confirm('Are you sure?')">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                     </td>
 
                 </tr>
@@ -341,6 +419,22 @@
 </div>
 
 <script>
+    function toggleDropdown(btn, event) {
+    event.stopPropagation();
+    const menu = btn.nextElementSibling;
+    const isOpen = menu.classList.contains('open');
+
+    // Close any other open dropdowns first
+    document.querySelectorAll('.dropdown-menu.open').forEach(m => m.classList.remove('open'));
+
+    if (!isOpen) menu.classList.add('open');
+}
+
+document.addEventListener('click', () => {
+    document.querySelectorAll('.dropdown-menu.open').forEach(m => m.classList.remove('open'));
+});
+
+
 function openModal()
 {
     document.getElementById('userModal').style.display = 'block';

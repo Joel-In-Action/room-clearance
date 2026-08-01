@@ -48,7 +48,37 @@
     .search-box input { background: none; border: none; outline: none; font-size: 13px; color: var(--text); font-family: inherit; width: 150px; }
     .search-box input::placeholder { color: var(--text-dim); }
 
-    .filter-tabs { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px; }
+    /* .filter-tabs { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px; } */
+    .filter-tabs {
+        display: flex;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 3px;
+        gap: 2px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; /* Firefox */
+        max-width: 100%;
+    }
+    .filter-tabs::-webkit-scrollbar {
+        display: none; /* Chrome/Safari */
+    }
+
+    .ftab {
+        padding: 5px 13px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        border: none;
+        background: none;
+        font-family: inherit;
+        transition: background .15s, color .15s;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
     .ftab { padding: 5px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; border: none; background: none; font-family: inherit; transition: background .15s, color .15s; }
     .ftab:hover  { background: var(--surface-2); color: var(--text); }
     .ftab.active { background: var(--surface-2); color: var(--accent); }
@@ -176,6 +206,10 @@
     }
     @media (max-width: 520px) {
         .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+        .toolbar { flex-direction: column; align-items: stretch; }
+        .filter-tabs { width: 100%; }
     }
 </style>
 @endpush
