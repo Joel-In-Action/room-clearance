@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Room extends Model
 {
-    protected $fillable = ['room_number'];
+    protected $fillable = ['room_number', 'comment'];
 
     // ── Relationships ────────────────────────────────────────────
 

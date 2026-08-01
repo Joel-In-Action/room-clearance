@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@if(Auth::check() && Auth::user()->role === 'admin')
+@if(Auth::check() && in_array(Auth::user()->role, ['admin', 'manager']))
     @section('sideopt')
     <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

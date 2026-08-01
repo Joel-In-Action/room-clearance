@@ -8,6 +8,15 @@ use Illuminate\Http\Request;
 
 class RoomController extends Controller
 {
+    public function updateComment(Request $request, Room $room)
+    {
+        $request->validate(['comment' => 'nullable|string|max:2000']);
+
+        $room->update(['comment' => $request->comment]);
+
+        return back()->with('success', "Comment updated for room {$room->room_number}.");
+    }
+
     public function rooms()
     {
         $rooms = Room::with('latestClearance')

@@ -41,4 +41,9 @@ class User extends Authenticatable
     {
         return $this->role === $role;
     }
+
+    public function canActAsDepartment(string $department): bool
+    {
+        return $this->role === $department || in_array($this->role, ['admin', 'manager']);
+    }
 }

@@ -82,6 +82,51 @@
     .room-card.st-undermaintenance { border-left-color: var(--undermaintenance); }
 
     .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .info-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 6px;
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    }
+    .info-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+    .comment-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.6);
+        z-index: 999;
+    }
+    .comment-modal-content {
+        width: 420px;
+        max-width: 90%;
+        margin: 100px auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+    }
+    .comment-modal-header {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 16px;
+    }
+    .comment-modal-header button {
+        background: none; border: none; color: var(--text-muted);
+        font-size: 18px; cursor: pointer;
+    }
+    .comment-list {
+        list-style: disc;
+        padding-left: 20px;
+        margin: 8px 0;
+        font-size: 14px;
+        color: var(--text);
+    }
+
+
     .room-num    { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: var(--text); line-height: 1; }
 
     .s-pill { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; padding: 3px 9px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
@@ -233,10 +278,27 @@
              data-room="{{ $room->room_number }}">
 
             {{-- Header --}}
-            <div class="card-header">
+            <!-- <div class="card-header">
                 <div class="room-num">{{ $room->room_number }}</div>
                 <span class="s-pill {{ $pillClass }}">{{ $state['label'] }}</span>
+            </div> -->
+            <div class="card-header">
+            <div class="room-num">{{ $room->room_number }}</div>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <button
+                    type="button"
+                    class="info-btn"
+                    title="Room comments"
+                    onclick="openCommentModal({{ Js::from($room->comment ?? '') }}, {{ Js::from($room->room_number) }})">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                </button>
+                <span class="s-pill {{ $pillClass }}">{{ $state['label'] }}</span>
             </div>
+        </div>
 
         {{-- Clearance checklist --}}
         @if(in_array($status, ['departure', 'vacant', 'undermaintenance', 'arrival']) && $clearance)
@@ -263,7 +325,7 @@
         <div class="card-actions">
 
             {{-- RECEPTION --}}
-            @if($role === 'reception')
+            @if($role === 'reception' || $role === 'manager')
                 @if($status !== 'vacant')
                 <form method="POST" action="{{ route('rooms.setStatus', $room) }}" style="flex:1">
                     @csrf @method('PATCH')
@@ -302,7 +364,7 @@
             @endif
 
             {{-- HOUSEKEEPING --}}
-            @if($role === 'housekeeping')
+            @if($role === 'housekeeping' || $role === 'manager')
                 @if(in_array($status, ['departure', 'vacant', 'undermaintenance', 'arrival']) && $clearance && $clearance->housekeeping_status === 'pending')
                     <form method="POST" action="{{ route('rooms.clear', [$room, 'housekeeping']) }}" style="flex:1">
                         @csrf @method('PATCH')
@@ -316,7 +378,7 @@
             @endif
 
             {{-- MAINTENANCE --}}
-            @if($role === 'maintenance')
+            @if($role === 'maintenance' || $role === 'manager')
                 @if(in_array($status, ['departure', 'vacant', 'undermaintenance', 'arrival']) && $clearance && $clearance->maintenance_status === 'pending')
                     <form method="POST" action="{{ route('rooms.clear', [$room, 'maintenance']) }}" style="flex:1">
                         @csrf @method('PATCH')
@@ -330,7 +392,7 @@
             @endif
 
             {{-- IT --}}
-            @if($role === 'it')
+            @if($role === 'it' || $role === 'manager')
                 @if(in_array($status, ['departure', 'vacant', 'undermaintenance', 'arrival']) && $clearance && $clearance->it_status === 'pending')
                     <form method="POST" action="{{ route('rooms.clear', [$room, 'it']) }}" style="flex:1">
                         @csrf @method('PATCH')
@@ -344,7 +406,7 @@
             @endif
 
             {{-- SUPERVISOR --}}
-            @if($role === 'supervisor' && in_array($status, ['departure', 'vacant', 'undermaintenance', 'arrival']) && $clearance)
+            @if($role === 'supervisor' && in_array($status, ['departure', 'vacant', 'undermaintenance', 'arrival']) && $clearance || $role === 'manager')
                 @php
                     $allDone = $clearance->housekeeping_status === 'cleared'
                         && $clearance->maintenance_status === 'cleared'
@@ -379,10 +441,45 @@
 </div>
 @endforelse
 
+<div id="commentModal" class="comment-modal">
+    <div class="comment-modal-content">
+        <div class="comment-modal-header">
+            <h3 id="commentModalTitle">Room Notes</h3>
+            <button type="button" onclick="closeCommentModal()">✕</button>
+        </div>
+
+        <ul id="commentDisplayList" class="comment-list"></ul>
+        <p id="commentEmptyMsg" class="no-action" style="display:none;">No comments yet.</p>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
 <script>
+    const commentModal  = document.getElementById('commentModal');
+    const commentTitle  = document.getElementById('commentModalTitle');
+    const displayList   = document.getElementById('commentDisplayList');
+    const emptyMsg      = document.getElementById('commentEmptyMsg');
+
+    function openCommentModal(commentText, roomNumber) {
+        commentTitle.textContent = 'Room ' + roomNumber + ' — Notes';
+        const lines = commentText.split('\n').filter(l => l.trim() !== '');
+
+        displayList.innerHTML = lines.map(l => `<li>${l.replace(/</g,'&lt;')}</li>`).join('');
+        emptyMsg.style.display = lines.length ? 'none' : 'block';
+
+        commentModal.style.display = 'block';
+    }
+
+    function closeCommentModal() {
+        commentModal.style.display = 'none';
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target === commentModal) closeCommentModal();
+    });
+
+// kjsfkdjsfhdkjfhdjfhdsjk
     const tabs   = document.querySelectorAll('.ftab');
     const cards  = document.querySelectorAll('.room-card');
     const floors = document.querySelectorAll('.floor-section');

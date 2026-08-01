@@ -310,6 +310,7 @@
 
                 <select name="role" required>
                     <option value="reception">Reception</option>
+                    <option value="manager">Manager</option>
                     <option value="housekeeping">Housekeeping</option>
                     <option value="maintenance">Maintenance</option>
                     <option value="it">IT</option>

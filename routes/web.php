@@ -10,7 +10,15 @@ require __DIR__.'/auth.php';
 Route::get('/', fn () => redirect()->route('dashboard'));
 
 Route::middleware('auth')->group(function () {
-    Route::middleware('role:admin')->group(function () {
+    Route::middleware('role:manager')->group(function () {
+        Route::patch('/rooms/{room}/comment', [RoomController::class, 'updateComment'])->name('rooms.updateComment');
+        Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
+        Route::get('/rooms/{room}', [RoomController::class, 'show'])
+        ->name('rooms.show');
+
+    });
+
+    Route::middleware('role:admin,manager')->group(function () {
         Route::get('user', [ProfileController::class, 'index'])->name('users.index');
         Route::post('user', [ProfileController::class, 'store'])->name('users.store');
         Route::get('user/edit/{user}', [ProfileController::class, 'edit'])->name('users.edit');
@@ -22,23 +30,22 @@ Route::middleware('auth')->group(function () {
         Route::post('/new/room', [RoomController::class, 'store'])
         ->name('rooms.store');
 
-        Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
     });
 
-    Route::middleware('role:admin,reception')->group(function () {
+    Route::middleware('role:admin,reception,manager')->group(function () {
 
         // Reception: set room status
         Route::patch('/rooms/{room}/status', [RoomController::class, 'setStatus'])
             ->name('rooms.setStatus'); 
     });
 
-    Route::middleware('role:admin,it,housekeeping,maintenance')->group(function () {
+    Route::middleware('role:admin,it,housekeeping,maintenance,manager')->group(function () {
         // Department clearances
         Route::patch('/rooms/{room}/clear/{department}', [RoomController::class, 'clear'])
             ->name('rooms.clear');
     });
 
-    Route::middleware('role:admin,supervisor')->group(function () {
+    Route::middleware('role:admin,supervisor,manager')->group(function () {
 
         // Supervisor: confirm
         Route::patch('/rooms/{room}/confirm', [RoomController::class, 'confirm'])
@@ -55,8 +62,8 @@ Route::middleware('auth')->group(function () {
         ->name('rooms');
 
     // Common: room details
-    Route::get('/rooms/{room}', [RoomController::class, 'show'])
-        ->name('rooms.show');
+    // Route::get('/rooms/{room}', [RoomController::class, 'show'])
+    //     ->name('rooms.show');
 
     // All roles: clearance history
     Route::get('/clearances/history', [RoomController::class, 'history'])
