@@ -13,6 +13,7 @@ class RoomController extends Controller
         Room::create(['room_number' => $request->room_number]);
         return back()->with('success', 'Room added successfully.');
     }
+
     public function updateComment(Request $request, Room $room)
     {
         $request->validate(['comment' => 'nullable|string|max:2000']);
@@ -20,6 +21,16 @@ class RoomController extends Controller
         $room->update(['comment' => $request->comment]);
 
         return back()->with('success', "Comment updated for room {$room->room_number}.");
+    }
+
+    public function comment(Request $request)
+    {
+        $rooms = Room::with('latestClearance')
+            ->withCount('clearances')
+            ->orderBy('room_number')
+            ->get();
+
+        return view('comments', compact('rooms'));
     }
 
     public function rooms()
