@@ -25,13 +25,13 @@ class RoomController extends Controller
 
     public function comment(Request $request)
     {
-        $rooms = Room::with('latestClearance')
-            ->withCount('clearances')
+        $rooms = Room::whereNotNull('comment')
             ->orderBy('room_number')
             ->get();
 
         return view('comments', compact('rooms'));
     }
+
 
     public function rooms()
     {

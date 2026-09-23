@@ -255,7 +255,7 @@
             </div>
 
             <div class="comment-section">
-                <div class="label">Manager Notes</div>
+                <div class="label">Alert!!</div>
 
                 @if(in_array(auth()->user()->role, ['admin', 'manager']))
                     <form method="POST" action="{{ route('rooms.updateComment', $room) }}" id="commentForm">

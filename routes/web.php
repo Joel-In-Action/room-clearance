@@ -13,10 +13,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/rooms/comment', [RoomController::class, 'comment'])->name('rooms.comment');
     Route::middleware('role:manager')->group(function () {
         Route::patch('/rooms/{room}/comment', [RoomController::class, 'updateComment'])->name('rooms.updateComment');
+        Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
     });
 
     Route::middleware('role:admin,manager')->group(function () {
-        Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
         Route::get('user', [ProfileController::class, 'index'])->name('users.index');
         Route::post('user', [ProfileController::class, 'store'])->name('users.store');
         Route::get('user/edit/{user}', [ProfileController::class, 'edit'])->name('users.edit');
